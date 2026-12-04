@@ -90,7 +90,7 @@ const SHORT_BIO =
   "Davide Imola is a Tech Lead at RedCarbon, where he builds the AI agents behind an AI cybersecurity platform. He writes and speaks about the part of AI nobody demos: security. From 2022 to 2026 he co-founded and ran Schrodinger Hat and Open Source Day.";
 
 const LONG_BIO =
-  "Davide Imola is a Tech Lead at RedCarbon, where he sets the technical direction of an AI cybersecurity platform and builds the AI agents that run on it. He got there through ten years of DevOps and platform engineering, mostly in Go and Kubernetes.\n\nHis work sits where AI meets security, in both directions: AI agents that do real security work, and the code AI writes that still has to be secured. Argus, his open source AI security review agent in Go, is where both meet, and he writes and speaks about the part of AI nobody demos.\n\nFrom 2022 to 2026 he co-founded and ran Schrodinger Hat, an open source community that reached more than 20,000 people across Europe, and organised Open Source Day, its yearly conference in Florence. He has spoken at GoLab, WeAreDevelopers World Congress, KCD Italy, reactjsday and DevSecOps Day, and he still lives by the line that got him on stage: what you learn, you must share.";
+  "Davide Imola is a Tech Lead at RedCarbon, where he sets the technical direction of an AI cybersecurity platform and builds the AI agents that run on it. He got there through ten years of DevOps and platform engineering, mostly in Go and Kubernetes.\n\nHis work sits where AI meets security, in both directions: AI agents that do real security work, and the code AI writes that still has to be secured. Argus, his open source AI security review agent in Go, is where both meet, and he writes and speaks about the part of AI nobody demos.\n\nFrom 2022 to 2026 he co-founded and ran Schrodinger Hat, a registered Italian non-profit open source association that hosted more than 100 speakers and ran events in schools, and organised Open Source Day, its free conference in Florence: five editions, about 400 attendees in 2026. He has spoken at GoLab, WeAreDevelopers World Congress, KCD Italy, reactjsday and DevSecOps Day, and he still lives by the line that got him on stage: what you learn, you must share.";
 
 const inlineLink = "text-fg border-b border-fg no-underline hover:text-accent hover:border-accent";
 
@@ -348,11 +348,12 @@ export default function SharingPage() {
                 Schrodinger Hat
               </h3>
               <p className="m-0 font-sans text-[17px] md:text-[18px] leading-[1.6] text-fg-body">
-                The open source community I co-founded and ran from 2022 to 2026: 20k+ people
-                reached and 100+ speakers across Europe. Every spring it ran Open Source Day, a
-                conference in Florence on open source culture, and in between, meetups wherever
-                there was a room and a topic worth it. It closed at the end of 2026; this is what it
-                did.
+                The open source non-profit I co-founded and ran from 2022 to 2026, a registered
+                Italian association (APS) that hosted 100+ speakers and took open source into
+                schools. Every spring it ran Open Source Day, a free, sponsor-funded conference in
+                Florence on open source culture (five editions, about 400 attendees in 2026), and in
+                between, meetups wherever there was a room and a topic worth it. It closed at the
+                end of 2026; this is what it did.
               </p>
             </div>
             <figure className="m-0 flex flex-col gap-2.5">

@@ -167,7 +167,7 @@ export const Community: Story = {
       association={{
         title: "Schrodinger Hat",
         description:
-          "The non-profit open source association I co-founded and ran from 2022 to 2026. 20k+ people reached, 100+ speakers at events across Europe.",
+          "The non-profit open source association I co-founded and ran from 2022 to 2026. 100+ speakers hosted, and Open Source Day: five editions, ~400 attendees in 2026.",
         href: "#",
       }}
       events={[

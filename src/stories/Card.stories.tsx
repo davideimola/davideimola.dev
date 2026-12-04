@@ -38,7 +38,7 @@ export const WithBadge: Story = {
           Schrodinger Hat
         </p>
         <p className="font-sans text-fg-muted text-[15px] leading-relaxed">
-          International open source community. 20k+ people reached, 100+ speakers.
+          Open source non-profit. 100+ speakers, Open Source Day: ~400 attendees.
         </p>
       </Card>
     </div>
