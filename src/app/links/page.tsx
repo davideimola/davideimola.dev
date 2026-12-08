@@ -63,6 +63,9 @@ const ASSOCIATION = "schrodinger-hat";
 // The Telegram group he runs for tech people in Verona, open since 2026-12.
 const VERONA_DEVS_URL = "https://t.me/verona_devs";
 
+// The site he runs that collects the tech events of Veneto, live since 2026-12.
+const TECH_IN_VENETO_URL = "https://www.techinveneto.it";
+
 // The skills pack NOW presents beside the flagship, read from skills.json.
 const SECURITY_SKILLS = "davideimola/appsec-skills";
 
@@ -384,6 +387,11 @@ export default function LinksPage() {
           href={VERONA_DEVS_URL}
           title="Verona Devs"
           hint="The Telegram group for tech people in Verona"
+        />
+        <Row
+          href={TECH_IN_VENETO_URL}
+          title="Tech in Veneto"
+          hint="Every tech event in Veneto, in one calendar"
         />
         {association && (
           <ThumbRow

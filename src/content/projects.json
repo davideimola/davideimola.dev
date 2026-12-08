@@ -53,6 +53,19 @@
     "group": "open"
   },
   {
+    "slug": "techinveneto",
+    "title": "Tech in Veneto",
+    "status": "active",
+    "url": "https://www.techinveneto.it",
+    "github": "https://github.com/davideimola/techinveneto",
+    "period": "2026–present",
+    "featured": false,
+    "group": "open",
+    "note": "live",
+    "tags": ["Community", "Next.js"],
+    "description": "The tech events of Veneto in one place, starting from Verona: meetups, talks, maker evenings and hackathons, collected from the communities' public calendars. Filter by city, subscribe to a calendar, propose an event."
+  },
+  {
     "slug": "tsundoku",
     "title": "tsundoku",
     "status": "active",
