@@ -60,6 +60,9 @@ const SITE = "https://davideimola.dev";
 // end of 2026, so its row points at the history on /sharing.
 const ASSOCIATION = "schrodinger-hat";
 
+// The Telegram group he runs for tech people in Verona, open since 2026-12.
+const VERONA_DEVS_URL = "https://t.me/verona_devs";
+
 // The skills pack NOW presents beside the flagship, read from skills.json.
 const SECURITY_SKILLS = "davideimola/appsec-skills";
 
@@ -376,8 +379,13 @@ export default function LinksPage() {
         />
       </Group>
 
-      {association && (
-        <Group tape="Community" tilt={2}>
+      <Group tape="Community" tilt={2}>
+        <Row
+          href={VERONA_DEVS_URL}
+          title="Verona Devs"
+          hint="The Telegram group for tech people in Verona"
+        />
+        {association && (
           <ThumbRow
             href={`${SITE}/sharing#organising`}
             kicker={`The association I co-founded · ${association.period}`}
@@ -389,8 +397,8 @@ export default function LinksPage() {
               </span>
             }
           />
-        </Group>
-      )}
+        )}
+      </Group>
 
       <Group tape="Keep in touch" tilt={0}>
         <div className="py-3.5 border-b border-border flex flex-col gap-2">
