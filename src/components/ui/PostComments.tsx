@@ -2,9 +2,11 @@
 
 import Giscus from "@giscus/react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { formatDate, formatShortDate } from "../../lib/dates";
 import type { Discussion } from "../../lib/devto-discussion";
+import { PrototypeSwitcher } from "./PrototypeSwitcher";
 import { SectionHeader } from "./SectionHeader";
 import { useResolvedTheme } from "./ThemeToggle";
 
@@ -122,6 +124,163 @@ export function DevtoPlace({ discussion }: { discussion: Discussion }) {
   );
 }
 
+// ── PROTOTYPE (branch prototype/post-comments-layout): ?variant=cards|list|quote ──
+
+function GiscusThread() {
+  const theme = useResolvedTheme();
+  return (
+    <Giscus
+      repo="davideimola/davideimola.dev"
+      repoId={REPO_ID}
+      category="Announcements"
+      categoryId={CATEGORY_ID}
+      mapping="pathname"
+      strict="0"
+      reactionsEnabled="0"
+      emitMetadata="0"
+      inputPosition="top"
+      theme={themeUrl(theme ?? "light")}
+      lang="en"
+      loading="lazy"
+    />
+  );
+}
+
+const meta = "font-mono text-[13px] text-fg-subtle";
+const metaLink =
+  "font-mono text-[13px] text-fg underline underline-offset-4 decoration-1 hover:text-accent transition-colors duration-150";
+
+function Avatar({ src, size }: { src: string; size: number }) {
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+      className="shrink-0 rounded-full object-cover grayscale bg-surface"
+    />
+  );
+}
+
+/** Variant "list": the same content, no frames, hairlines only. */
+function ListView({ discussion, giscus }: { discussion: Discussion | null; giscus: boolean }) {
+  return (
+    <>
+      {discussion?.state === "pending" && (
+        <p className={`m-0 mb-10 ${meta}`}>
+          ON DEV.TO · the discussion opens {formatDate(discussion.opensOn)}
+        </p>
+      )}
+      {discussion?.state === "open" && (
+        <div className="mb-12">
+          <p className={`m-0 ${meta}`}>
+            ON DEV.TO · {plural(discussion.reactions, "reaction")} ·{" "}
+            {plural(discussion.comments, "comment")}
+          </p>
+          <ul className="list-none m-0 mt-2 p-0">
+            {discussion.latest.slice(0, 3).map((c) => (
+              <li key={c.id} className="border-b border-border">
+                <a href={c.url} className="group flex items-start gap-3 py-4 no-underline">
+                  <Avatar src={c.author.avatar} size={28} />
+                  <p className="m-0 text-[15px] leading-[1.5] text-fg-muted line-clamp-2">
+                    <span className="font-semibold text-fg group-hover:text-accent transition-colors duration-150">
+                      {c.author.name}
+                    </span>{" "}
+                    {c.excerpt}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={discussion.url} className={`inline-block mt-4 ${metaLink}`}>
+            Read all {discussion.comments} on dev.to →
+          </a>
+        </div>
+      )}
+      {giscus && (
+        <>
+          <p className={`m-0 mb-4 ${meta}`}>
+            {discussion ? "Or leave yours here" : "Leave yours here"} · needs a GitHub account
+          </p>
+          <GiscusThread />
+        </>
+      )}
+    </>
+  );
+}
+
+/** Variant "quote": a facepile, one comment set as a quote, then Giscus unframed. */
+function QuoteView({ discussion, giscus }: { discussion: Discussion | null; giscus: boolean }) {
+  const open = discussion?.state === "open" ? discussion : null;
+  const quoted = open?.latest[0];
+  return (
+    <>
+      {discussion?.state === "pending" && (
+        <p className={`m-0 mb-10 ${meta}`}>
+          The discussion opens on dev.to on {formatDate(discussion.opensOn)}.
+        </p>
+      )}
+      {open && (
+        <div className="mb-12">
+          <a
+            href={open.url}
+            className="group inline-flex flex-wrap items-center gap-x-4 gap-y-2 no-underline"
+          >
+            {open.latest.length > 0 && (
+              <span className="flex">
+                {open.latest.map((c, i) => (
+                  <span
+                    key={c.id}
+                    className={`rounded-full ring-2 ring-bg ${i > 0 ? "-ml-2.5" : ""}`}
+                  >
+                    <Avatar src={c.author.avatar} size={32} />
+                  </span>
+                ))}
+              </span>
+            )}
+            <span className="font-sans text-[17px] text-fg group-hover:text-accent transition-colors duration-150">
+              {open.comments > 0
+                ? `${plural(open.comments, "comment")} on dev.to`
+                : `${plural(open.reactions, "reaction")} on dev.to`}{" "}
+              →
+            </span>
+          </a>
+          {quoted && (
+            <figure className="m-0 mt-8">
+              <blockquote className="relative m-0 pl-7 font-sans font-semibold text-fg text-[20px] sm:text-[22px] leading-[1.35] tracking-[-0.02em] before:content-[''] before:absolute before:left-0 before:top-[0.45em] before:size-3 before:rounded-[2px] before:bg-fg">
+                <a
+                  href={quoted.url}
+                  className="text-fg no-underline hover:text-accent transition-colors duration-150"
+                >
+                  “{quoted.excerpt}”
+                </a>
+              </blockquote>
+              <figcaption className={`mt-3 pl-7 ${meta}`}>
+                {quoted.author.name}, {formatShortDate(quoted.createdAt)}
+              </figcaption>
+            </figure>
+          )}
+        </div>
+      )}
+      {giscus && (
+        <>
+          <p className={`m-0 mb-4 ${meta}`}>
+            {discussion ? "Leave yours here" : "Leave a comment"} · needs a GitHub account
+          </p>
+          <GiscusThread />
+        </>
+      )}
+    </>
+  );
+}
+
+const VARIANTS = [
+  { key: "cards", name: "Twin cards" },
+  { key: "list", name: "Plain list" },
+  { key: "quote", name: "Facepile and quote" },
+];
+
 interface PostCommentsProps {
   /** The post's discussion on dev.to, read on the server; null when there is none to show. */
   discussion: Discussion | null;
@@ -129,37 +288,39 @@ interface PostCommentsProps {
 
 // The conversation under a post (docs/adr/0008-*), in one section: first what
 // readers already say on dev.to, to read, then the Giscus thread here, to write.
-export function PostComments({ discussion }: PostCommentsProps) {
-  const theme = useResolvedTheme();
+export function PostComments({ discussion: full }: PostCommentsProps) {
+  const variant = useSearchParams().get("variant") ?? "cards";
+  // ?devto=pending previews the days before the copy exists
+  const pendingPreview = useSearchParams().get("devto") === "pending";
+  const discussion: Discussion | null = pendingPreview
+    ? { state: "pending", opensOn: "2026-12-18" }
+    : full;
   const giscus = Boolean(REPO_ID && CATEGORY_ID);
   if (!giscus && !discussion) return null;
+
+  const cards =
+    discussion?.state === "open"
+      ? { ...discussion, latest: discussion.latest.slice(0, 3) }
+      : discussion;
 
   return (
     <section className="mt-12">
       <SectionHeader title="Comments" tilt={2} className="mb-6" />
-      <div className="flex flex-col gap-6">
-        {discussion && <DevtoPlace discussion={discussion} />}
-        {giscus && (
-          <Place name="HERE" label="Comments on this site" detail="needs a GitHub account">
-            <div className="px-4 sm:px-5 py-5">
-              <Giscus
-                repo="davideimola/davideimola.dev"
-                repoId={REPO_ID}
-                category="Announcements"
-                categoryId={CATEGORY_ID}
-                mapping="pathname"
-                strict="0"
-                reactionsEnabled="0"
-                emitMetadata="0"
-                inputPosition="top"
-                theme={themeUrl(theme ?? "light")}
-                lang="en"
-                loading="lazy"
-              />
-            </div>
-          </Place>
-        )}
-      </div>
+      {variant === "list" && <ListView discussion={discussion} giscus={giscus} />}
+      {variant === "quote" && <QuoteView discussion={discussion} giscus={giscus} />}
+      {variant === "cards" && (
+        <div className="flex flex-col gap-6">
+          {cards && <DevtoPlace discussion={cards} />}
+          {giscus && (
+            <Place name="HERE" label="Comments on this site" detail="needs a GitHub account">
+              <div className="px-4 sm:px-5 py-5">
+                <GiscusThread />
+              </div>
+            </Place>
+          )}
+        </div>
+      )}
+      <PrototypeSwitcher variants={VARIANTS} />
     </section>
   );
 }

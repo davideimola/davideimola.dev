@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import type React from "react";
+import { Suspense } from "react";
 import rehypePrism from "rehype-prism-plus";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
@@ -250,7 +251,9 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="mt-14 pt-2 border-t border-rule">
               <ShareButtons slug={post.slug} title={post.title} />
             </div>
-            <PostComments discussion={discussion} />
+            <Suspense>
+              <PostComments discussion={discussion} />
+            </Suspense>
             <SignOff />
             {/* A series post goes on to its next part first */}
             {inSeries?.next && (

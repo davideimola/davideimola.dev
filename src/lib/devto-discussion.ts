@@ -12,7 +12,7 @@ const API = "https://dev.to/api";
 // Playful Programming organisation, whose full list runs to megabytes.
 const DEVTO_USERNAME = "davideimola";
 const REVALIDATE_SECONDS = 3600;
-const LATEST = 3;
+const LATEST = 5; // PROTOTYPE: 5 for the facepile, the views slice what they show
 const EXCERPT_LENGTH = 160;
 
 export interface DiscussionComment {
