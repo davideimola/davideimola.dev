@@ -11,7 +11,12 @@ import { BackToTop } from "../../../../components/ui/BackToTop";
 import { CodeBlock } from "../../../../components/ui/CodeBlock";
 import { DrawnCover } from "../../../../components/ui/DrawnCover";
 import { DrawnFigure } from "../../../../components/ui/DrawnFigure";
-import { GiscusComments } from "../../../../components/ui/GiscusComments";
+import { Suspense } from "react";
+import {
+  DevtoCommentsSlot,
+  DevtoTeaserSlot,
+} from "../../../../components/ui/DevtoComments.prototype";
+import { getDevtoDiscussion } from "../../../../lib/devto-discussion.prototype";
 import { JsonLd } from "../../../../components/ui/JsonLd";
 import { PostCover } from "../../../../components/ui/PostCover";
 import { PostNavigation } from "../../../../components/ui/PostNavigation";
@@ -100,6 +105,8 @@ export default async function BlogPostPage({ params }: Props) {
   const { prev, next } = getPrevNextPosts(slug);
   const inSeries = getPostSeries(slug);
   const related = getRelatedPosts(slug);
+  // PROTOTYPE: dev.to discussion, fetched at build/revalidate time
+  const devto = await getDevtoDiscussion(slug, post.date);
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -257,6 +264,9 @@ export default async function BlogPostPage({ params }: Props) {
 
             <AuthorBio />
             <ShareButtons slug={post.slug} title={post.title} />
+            <Suspense>
+              <DevtoTeaserSlot d={devto} />
+            </Suspense>
             <SubscribeCTA className="mt-12" />
             {/* A series post closes on its next part; the last part, like any
                 other post, on the chronological neighbours */}
@@ -266,7 +276,9 @@ export default async function BlogPostPage({ params }: Props) {
               <PostNavigation prev={prev} next={next} />
             )}
             <RelatedPosts posts={related} />
-            <GiscusComments />
+            <Suspense>
+              <DevtoCommentsSlot d={devto} />
+            </Suspense>
           </article>
 
           {/* Sticky ToC */}
