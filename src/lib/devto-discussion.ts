@@ -17,6 +17,8 @@ const EXCERPT_LENGTH = 160;
 
 export interface DiscussionComment {
   id: string;
+  /** The comment's permalink on dev.to. */
+  url: string;
   createdAt: string;
   excerpt: string;
   author: { name: string; username: string; avatar: string };
@@ -99,6 +101,7 @@ export function latestComments(comments: DevtoComment[], n = LATEST): Discussion
     .slice(0, n)
     .map((c) => ({
       id: c.id_code,
+      url: `https://dev.to/${c.user.username}/comment/${c.id_code}`,
       createdAt: c.created_at,
       excerpt: commentExcerpt(c.body_html),
       author: { name: c.user.name, username: c.user.username, avatar: c.user.profile_image_90 },

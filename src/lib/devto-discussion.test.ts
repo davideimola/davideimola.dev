@@ -84,7 +84,11 @@ describe("latestComments", () => {
       comment("d", "2026-12-03T10:00:00Z"),
     ]);
     expect(out.map((c) => c.id)).toEqual(["b", "d", "c"]);
-    expect(out[0]).toMatchObject({ excerpt: "Nice.", author: { name: "Ada", username: "ada" } });
+    expect(out[0]).toMatchObject({
+      url: "https://dev.to/ada/comment/b",
+      excerpt: "Nice.",
+      author: { name: "Ada", username: "ada" },
+    });
   });
 });
 

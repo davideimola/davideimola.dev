@@ -57,7 +57,7 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 - **SubscribeForm** — `full` (the /newsletter hero), `inline` (joined field and button), `compact` (stacked). Its success state is a `Card` with an "Almost there" tape.
 - **SubscribeCTA** — the newsletter block at the end of an issue: the home block's white card and edge tape, stacked to fit a reading column.
 - **SignOff** — the same card under a post, opened by the mark and the one-line bio, so who writes is the reason to subscribe (ADR-0008).
-- **PostReactions** — the first block under a post: the share row, then the dev.to counts and the three newest comments there as plain excerpts, linking out (ADR-0008).
+- **PostReactions** — the first block under a post: the share row, then a card with the dev.to counts and the three newest comments there as plain excerpts, each linking to its permalink, avatars black and white like every photo of a person (ADR-0008).
 - **CommandPalette** — the ⌘K search: a paper block framed in ink with a "Search" tape, results grouped as the NavBar names them, the selected row on `surface` with an ink edge. Search only, no commands (ADR-0005). Matching is `searchScore` (`src/lib/search-score.ts`): every query word must start a word of the result, a title hit outweighs a description hit, and the group holding the best match comes first.
 - **Success states** (contact sent, subscribe pending) are a `Card` with a tape naming the state, never a mono "stdout" bar.
 

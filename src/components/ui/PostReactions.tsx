@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { formatDate } from "../../lib/dates";
+import { formatDate, formatShortDate } from "../../lib/dates";
 import type { Discussion } from "../../lib/devto-discussion";
 import { ShareButtons } from "./ShareButtons";
 
@@ -10,49 +10,80 @@ interface PostReactionsProps {
   discussion: Discussion | null;
 }
 
-const link =
-  "text-fg underline underline-offset-4 decoration-1 hover:text-accent transition-colors duration-150";
+const kicker = "font-mono text-[12px] text-fg-subtle tracking-[0.06em]";
+
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
 
 // The first thing under a post (docs/adr/0008-*): pass it on, and see who is
-// already talking about it on dev.to. The comments there are shown as plain
-// excerpts with a link out; the conversation itself stays where it happens.
+// already talking about it on dev.to. The comments there are plain excerpts,
+// each linking to itself; the conversation stays where it happens.
 export function PostReactions({ slug, title, discussion }: PostReactionsProps) {
   return (
     <div className="mt-14 pt-2 border-t border-rule">
       <ShareButtons slug={slug} title={title} />
 
       {discussion?.state === "pending" && (
-        <p className="mt-5 mb-0 font-mono text-meta text-fg-subtle">
-          The discussion opens on dev.to on {formatDate(discussion.opensOn)}.
+        <p className={`mt-6 mb-0 ${kicker}`}>
+          ON DEV.TO · the discussion opens {formatDate(discussion.opensOn)}
         </p>
       )}
 
       {discussion?.state === "open" && (
-        <div className="mt-6">
-          <a href={discussion.url} className={`font-mono text-meta ${link}`}>
-            {discussion.reactions} {discussion.reactions === 1 ? "reaction" : "reactions"} ·{" "}
-            {discussion.comments} {discussion.comments === 1 ? "comment" : "comments"} on dev.to →
-          </a>
+        <section aria-label="Discussion on dev.to" className="mt-8 border border-border bg-surface">
+          <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 sm:px-5 py-3 border-b border-border">
+            <span className={kicker}>ON DEV.TO</span>
+            <span className="font-mono text-[13px] text-fg-muted">
+              {plural(discussion.reactions, "reaction")} · {plural(discussion.comments, "comment")}
+            </span>
+          </header>
+
           {discussion.latest.length > 0 && (
-            <ul className="list-none p-0 mt-4 mb-0 flex flex-col gap-3 border-l-2 border-border pl-4">
+            <ul className="list-none m-0 p-0">
               {discussion.latest.map((c) => (
-                <li key={c.id} className="flex gap-3">
-                  {/* Through next/image, so the reader's browser fetches it from this site */}
-                  <Image
-                    src={c.author.avatar}
-                    alt=""
-                    width={22}
-                    height={22}
-                    className="rounded-full mt-0.5 shrink-0"
-                  />
-                  <p className="m-0 text-[15px] leading-[1.5] text-fg-muted">
-                    <span className="font-bold text-fg">{c.author.name}</span> {c.excerpt}
-                  </p>
+                <li key={c.id} className="border-b border-border">
+                  <a
+                    href={c.url}
+                    className="group flex items-start gap-3 px-4 sm:px-5 py-4 no-underline"
+                  >
+                    {/* Through next/image, so the reader's browser fetches it from this
+                        site; black and white like every photo of a person (brand.md) */}
+                    <Image
+                      src={c.author.avatar}
+                      alt=""
+                      width={32}
+                      height={32}
+                      className="size-8 shrink-0 rounded-full object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-300"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-sans font-semibold text-[15px] text-fg group-hover:text-accent transition-colors duration-150">
+                          {c.author.name}
+                        </span>
+                        <span className="font-mono text-[12px] text-fg-subtle">
+                          {formatShortDate(c.createdAt)}
+                        </span>
+                      </div>
+                      <p className="m-0 mt-1 text-[15px] leading-[1.5] text-fg-muted line-clamp-2">
+                        {c.excerpt}
+                      </p>
+                    </div>
+                  </a>
                 </li>
               ))}
             </ul>
           )}
-        </div>
+
+          <a
+            href={discussion.url}
+            className="block px-4 sm:px-5 py-3 font-mono text-[13px] text-fg no-underline hover:text-accent transition-colors duration-150"
+          >
+            {discussion.comments > discussion.latest.length
+              ? `Read all ${discussion.comments} and join in on dev.to →`
+              : "Join the conversation on dev.to →"}
+          </a>
+        </section>
       )}
     </div>
   );

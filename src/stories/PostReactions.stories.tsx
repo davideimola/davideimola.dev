@@ -30,6 +30,7 @@ export const Open: Story = {
       latest: [
         {
           id: "a",
+          url: "https://dev.to/paulprogrammer/comment/a",
           createdAt: "2026-12-06T20:10:23Z",
           excerpt:
             "Allowing agents unbounded egress is always risky, and your approach is solid. It mirrors what I do with a sidecar proxy that only lets the agent reach an allowlist…",
@@ -37,6 +38,7 @@ export const Open: Story = {
         },
         {
           id: "b",
+          url: "https://dev.to/ada/comment/b",
           createdAt: "2026-12-05T09:00:00Z",
           excerpt: "How do you handle tools that need to call arbitrary URLs, like a fetch tool?",
           author: { name: "Ada Rossi", username: "ada", avatar },
