@@ -10,15 +10,15 @@ import { BackToTop } from "../../../../components/ui/BackToTop";
 import { CodeBlock } from "../../../../components/ui/CodeBlock";
 import { DrawnCover } from "../../../../components/ui/DrawnCover";
 import { DrawnFigure } from "../../../../components/ui/DrawnFigure";
-import { GiscusComments } from "../../../../components/ui/GiscusComments";
 import { JsonLd } from "../../../../components/ui/JsonLd";
+import { PostComments } from "../../../../components/ui/PostComments";
 import { PostCover } from "../../../../components/ui/PostCover";
 import { PostNavigation } from "../../../../components/ui/PostNavigation";
-import { PostReactions } from "../../../../components/ui/PostReactions";
 import { ReadingProgress } from "../../../../components/ui/ReadingProgress";
 import { RelatedPosts } from "../../../../components/ui/RelatedPosts";
 import { SeriesNext } from "../../../../components/ui/SeriesNext";
 import { SeriesParts } from "../../../../components/ui/SeriesParts";
+import { ShareButtons } from "../../../../components/ui/ShareButtons";
 import { SignOff } from "../../../../components/ui/SignOff";
 import { TableOfContents } from "../../../../components/ui/TableOfContents";
 import { Tape } from "../../../../components/ui/Tape";
@@ -247,14 +247,10 @@ export default async function BlogPostPage({ params }: Props) {
 
             {/* Under the post, in the order a reader wants things (ADR-0008):
                 react, talk, keep in touch, read next */}
-            <PostReactions slug={post.slug} title={post.title} discussion={discussion} />
-            <GiscusComments
-              elsewhere={
-                discussion?.state === "open"
-                  ? { url: discussion.url, comments: discussion.comments }
-                  : null
-              }
-            />
+            <div className="mt-14 pt-2 border-t border-rule">
+              <ShareButtons slug={post.slug} title={post.title} />
+            </div>
+            <PostComments discussion={discussion} />
             <SignOff />
             {/* A series post goes on to its next part first */}
             {inSeries?.next && (

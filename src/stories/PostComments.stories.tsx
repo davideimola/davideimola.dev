@@ -1,21 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { PostReactions } from "../components/ui/PostReactions";
+import { PostComments } from "../components/ui/PostComments";
 
-const meta: Meta<typeof PostReactions> = {
-  title: "UI/PostReactions",
-  component: PostReactions,
+const meta: Meta<typeof PostComments> = {
+  title: "UI/PostComments",
+  component: PostComments,
   parameters: {
     layout: "padded",
   },
   tags: ["autodocs"],
-  args: {
-    slug: "two-doors-out-of-your-agent",
-    title: "Assume the injection succeeds: two doors out of your agent",
-  },
 };
 
 export default meta;
-type Story = StoryObj<typeof PostReactions>;
+type Story = StoryObj<typeof PostComments>;
 
 // A local image: Storybook has no dev.to avatars to fetch.
 const avatar = "/images/davide-about-profile.webp";
@@ -64,6 +60,5 @@ export const Pending: Story = {
   args: { discussion: { state: "pending", opensOn: "2026-12-18" } },
 };
 
-export const ShareOnly: Story = {
-  args: { discussion: null },
-};
+// Giscus is not configured in Storybook (no NEXT_PUBLIC_GISCUS_* env), so
+// only the dev.to place renders here; on the site the "HERE" place follows it.

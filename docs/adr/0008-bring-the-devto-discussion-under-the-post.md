@@ -13,16 +13,16 @@ Three layouts for the dev.to discussion (two sections, tabs, a teaser) and three
 
 ## Decision
 
-1. Under a post, blocks follow what a reader wants to do next, in this order: **react** (share, and what dev.to is saying), **talk** (the Giscus comments), **keep in touch** (the sign-off), **read next** (the series' next part, the related posts, the older and newer posts), and last the LLM line.
-2. The dev.to discussion is a teaser, not a mirror: the reaction and comment counts, the three newest top-level comments as plain-text excerpts, and a link to the copy. The Giscus header links to the copy too, with its comment count. The whole thread is never rendered here: dev.to is where that conversation happens, and copying it would put the same words on two sites.
+1. Under a post, blocks follow what a reader wants to do next, in this order: **react** (the share row), **talk** (the comments), **keep in touch** (the sign-off), **read next** (the series' next part, the related posts, the older and newer posts), and last the LLM line.
+2. The comments are one section with two places in twin frames, dev.to first and this site second: read what others say, then write your own. The dev.to place is a teaser, not a mirror: the reaction and comment counts, the three newest top-level comments as plain-text excerpts each linking to its permalink, and a link to the copy. The whole thread is never rendered here: dev.to is where that conversation happens, and copying it would put the same words on two sites. The place here is the Giscus thread, whose header says it needs a GitHub account before a reader starts typing. Giscus first was rejected: its thread is usually the emptier one, so the section would open on an empty box with the lively discussion below it.
 3. The data comes from dev.to's public API (`/articles?username=davideimola` matched by canonical URL, as the daily Action matches copies, then `/comments?a_id=`), fetched on the server when the page is built and revalidated hourly. The organisation's article list is not used: it runs to megabytes, past what Next caches. Avatars go through `next/image`. A reader's browser never contacts dev.to.
 4. Only plain text leaves the server-side module: comment HTML is stripped and decoded, then rendered as text, so nothing from dev.to is injected as markup.
-5. Before the copy exists, the teaser says when the discussion opens on dev.to. A post that never goes to dev.to, or whose copy is overdue, shows only the share row. If dev.to fails, the post renders without the teaser.
+5. Before the copy exists, the dev.to place is only a header saying when the discussion opens there. A post that never goes to dev.to, or whose copy is overdue, shows only the place here. If dev.to fails, the post renders without the dev.to place.
 6. The author bio and the newsletter card become one card, the sign-off: the bio is the reason to subscribe. The older and newer posts shrink from two cards to one line under the related posts.
 
 ## Consequences
 
 - The post page revalidates hourly, so new reactions and comments show up within the hour.
 - dev.to is a new data source, named on `/privacy` and `/colophon`.
-- No click data backs this order yet. Umami events on the share row, the dev.to link, the sign-off and the read-next links would show whether it works.
+- No click data backs this order yet. Umami events on the share row, the dev.to links, the sign-off and the read-next links would show whether it works.
 - If the author's dev.to articles ever pass 1000, the list needs paging.

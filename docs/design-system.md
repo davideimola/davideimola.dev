@@ -57,13 +57,13 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 - **SubscribeForm** — `full` (the /newsletter hero), `inline` (joined field and button), `compact` (stacked). Its success state is a `Card` with an "Almost there" tape.
 - **SubscribeCTA** — the newsletter block at the end of an issue: the home block's white card and edge tape, stacked to fit a reading column.
 - **SignOff** — the same card under a post, opened by the mark and the one-line bio, so who writes is the reason to subscribe (ADR-0008).
-- **PostReactions** — the first block under a post: the share row, then a card with the dev.to counts and the three newest comments there as plain excerpts, each linking to its permalink, avatars black and white like every photo of a person (ADR-0008).
+- **PostComments** — the conversation under a post, one Comments section with two twin hairline frames (place on the left of the header, a detail on the right): ON DEV.TO, the counts and the three newest comments there as plain excerpts linking to their permalinks, avatars black and white; then HERE, the Giscus thread, noting it needs a GitHub account (ADR-0008).
 - **CommandPalette** — the ⌘K search: a paper block framed in ink with a "Search" tape, results grouped as the NavBar names them, the selected row on `surface` with an ink edge. Search only, no commands (ADR-0005). Matching is `searchScore` (`src/lib/search-score.ts`): every query word must start a word of the result, a title hit outweighs a description hit, and the group holding the best match comes first.
 - **Success states** (contact sent, subscribe pending) are a `Card` with a tape naming the state, never a mono "stdout" bar.
 
 ## Article
 
-`/blog/[slug]`: tape with the category, h1, lead (the excerpt), mono meta line, an ink hairline, then a 700px reading column with the ToC on the right. Under the post, in this order (ADR-0008): PostReactions, the Giscus comments, SignOff, the series' next part, the related posts, the older and newer posts as one mono line, and the LLM line. Prose (in `globals.css`): body 19/1.7 in `fg-body`, sans titles, ink links with red on hover, quotes set large with a small ink square instead of a side bar, inline code on `surface-inline`, code blocks on `surface` with a 1px border and a mono title bar. At most one marker in a whole piece.
+`/blog/[slug]`: tape with the category, h1, lead (the excerpt), mono meta line, an ink hairline, then a 700px reading column with the ToC on the right. Under the post, in this order (ADR-0008): the share row, PostComments, SignOff, the series' next part, the related posts, the older and newer posts as one mono line, and the LLM line. Prose (in `globals.css`): body 19/1.7 in `fg-body`, sans titles, ink links with red on hover, quotes set large with a small ink square instead of a side bar, inline code on `surface-inline`, code blocks on `surface` with a 1px border and a mono title bar. At most one marker in a whole piece.
 
 ## Photography and covers
 
