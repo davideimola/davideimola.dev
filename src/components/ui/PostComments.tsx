@@ -64,11 +64,11 @@ export function DevtoDiscussion({ discussion }: { discussion: Discussion }) {
             ))}
           </span>
         )}
-        <span className="font-sans text-[17px] text-fg group-hover:text-accent transition-colors duration-150">
+        {/* The brand's text link: ink with an ink rule under it, red on hover */}
+        <span className="font-sans text-[17px] text-fg border-b border-fg group-hover:text-accent group-hover:border-accent transition-colors duration-150">
           {discussion.comments > 0
             ? `${plural(discussion.comments, "comment")} on dev.to`
-            : `${plural(discussion.reactions, "reaction")} on dev.to`}{" "}
-          →
+            : `${plural(discussion.reactions, "reaction")} on dev.to`}
         </span>
       </a>
 

@@ -11,8 +11,7 @@ interface PostNavigationProps {
 export function PostNavigation({ prev, next }: PostNavigationProps) {
   if (!prev && !next) return null;
 
-  const linkCls =
-    "min-w-0 text-fg-subtle no-underline hover:text-accent transition-colors duration-150";
+  const linkCls = "group min-w-0 no-underline";
   return (
     <nav
       aria-label="Older and newer posts"
@@ -20,14 +19,20 @@ export function PostNavigation({ prev, next }: PostNavigationProps) {
     >
       {prev ? (
         <a href={`/blog/${prev.slug}`} className={linkCls}>
-          ← {prev.title}
+          <span className="text-fg-subtle tracking-[0.06em]">OLDER</span>{" "}
+          <span className="text-fg-muted group-hover:text-accent transition-colors duration-150">
+            {prev.title}
+          </span>
         </a>
       ) : (
         <span />
       )}
       {next && (
         <a href={`/blog/${next.slug}`} className={`${linkCls} sm:text-right`}>
-          {next.title} →
+          <span className="text-fg-subtle tracking-[0.06em]">NEWER</span>{" "}
+          <span className="text-fg-muted group-hover:text-accent transition-colors duration-150">
+            {next.title}
+          </span>
         </a>
       )}
     </nav>
