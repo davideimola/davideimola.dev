@@ -12,10 +12,12 @@ import { CodeBlock } from "../../../../components/ui/CodeBlock";
 import { DrawnCover } from "../../../../components/ui/DrawnCover";
 import { DrawnFigure } from "../../../../components/ui/DrawnFigure";
 import { Suspense } from "react";
+import { PostTail } from "../../../../components/ui/PostTail.prototype";
 import {
-  DevtoCommentsSlot,
-  DevtoTeaserSlot,
-} from "../../../../components/ui/DevtoComments.prototype";
+  BioNewsletterCard,
+  LlmLine,
+  NextReads,
+} from "../../../../components/ui/PostTailParts.prototype";
 import { getDevtoDiscussion } from "../../../../lib/devto-discussion.prototype";
 import { JsonLd } from "../../../../components/ui/JsonLd";
 import { PostCover } from "../../../../components/ui/PostCover";
@@ -24,7 +26,6 @@ import { ReadingProgress } from "../../../../components/ui/ReadingProgress";
 import { RelatedPosts } from "../../../../components/ui/RelatedPosts";
 import { SeriesNext } from "../../../../components/ui/SeriesNext";
 import { SeriesParts } from "../../../../components/ui/SeriesParts";
-import { ShareButtons } from "../../../../components/ui/ShareButtons";
 import { SubscribeCTA } from "../../../../components/ui/SubscribeCTA";
 import { TableOfContents } from "../../../../components/ui/TableOfContents";
 import { Tape } from "../../../../components/ui/Tape";
@@ -251,33 +252,28 @@ export default async function BlogPostPage({ params }: Props) {
               />
             </div>
 
-            {/* Easter egg for silicon readers: the same post, served raw */}
-            <p className="font-mono text-[13px] text-fg-subtle mt-12">
-              Are you an LLM? You&apos;d probably prefer the Markdown:{" "}
-              <a
-                href={`/blog/${slug}.md`}
-                className="text-fg-muted underline underline-offset-4 decoration-1 hover:text-accent transition-colors duration-150"
-              >
-                {slug}.md
-              </a>
-            </p>
-
-            <AuthorBio />
-            <ShareButtons slug={post.slug} title={post.title} />
             <Suspense>
-              <DevtoTeaserSlot d={devto} />
-            </Suspense>
-            <SubscribeCTA className="mt-12" />
-            {/* A series post closes on its next part; the last part, like any
-                other post, on the chronological neighbours */}
-            {inSeries?.next ? (
-              <SeriesNext next={inSeries.next} total={inSeries.series.parts.length} />
-            ) : (
-              <PostNavigation prev={prev} next={next} />
-            )}
-            <RelatedPosts posts={related} />
-            <Suspense>
-              <DevtoCommentsSlot d={devto} />
+              <PostTail
+                devto={devto}
+                slug={slug}
+                title={post.title}
+                llm={<LlmLine slug={slug} />}
+                authorBio={<AuthorBio />}
+                subscribeCta={<SubscribeCTA className="mt-12" />}
+                seriesOrNav={
+                  inSeries?.next ? (
+                    <SeriesNext next={inSeries.next} total={inSeries.series.parts.length} />
+                  ) : (
+                    <PostNavigation prev={prev} next={next} />
+                  )
+                }
+                related={<RelatedPosts posts={related} />}
+                llmSmall={<LlmLine slug={slug} small />}
+                bioNewsletter={<BioNewsletterCard />}
+                nextReads={
+                  <NextReads inSeries={inSeries} related={related} prev={prev} next={next} />
+                }
+              />
             </Suspense>
           </article>
 
