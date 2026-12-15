@@ -9,7 +9,7 @@ A post's Syndicated copy on dev.to (ADR-0007) collects far more reactions and co
 
 Moving the comments to dev.to was considered and rejected: the copy lands three days after the post, so the post would have no comments when it is read most, the conversation would live on a platform the site does not own, and a reader would have to leave to take part.
 
-Three layouts for the dev.to discussion (two sections, tabs, a teaser) and three orders for the tail of a post were prototyped on the `prototype/devto-comments` branch.
+Three layouts for the dev.to discussion (two sections, tabs, a teaser) and three orders for the tail of a post were prototyped on the `prototype/devto-comments` branch; three layouts for the Comments section (twin cards, a plain list, a facepile with a quote) on `prototype/post-comments-layout`.
 
 ## Decision
 
