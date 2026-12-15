@@ -109,6 +109,12 @@ export default function PrivacyPage() {
             </a>{" "}
             for details on how your data is handled.
           </p>
+          <p>
+            Posts are also republished on dev.to, and the reactions and latest comments there are
+            shown under each post. This site reads them from dev.to&apos;s public API on its own
+            server, commenters&apos; avatars included, so your browser never contacts dev.to unless
+            you follow a link to it.
+          </p>
         </section>
 
         <section className="flex flex-col gap-3">
@@ -198,7 +204,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <p className="font-mono text-[11px] text-fg-subtle">Last updated: November 2026</p>
+        <p className="font-mono text-[11px] text-fg-subtle">Last updated: December 2026</p>
       </div>
     </div>
   );

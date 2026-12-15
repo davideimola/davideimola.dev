@@ -76,7 +76,7 @@ const ROWS: { label: string; body: ReactNode }[] = [
   },
   {
     label: "Privacy",
-    body: "Analytics are Umami: no cookies, no profile of you, so no banner asking about them. Comments under the posts live in GitHub Discussions, through giscus.",
+    body: "Analytics are Umami: no cookies, no profile of you, so no banner asking about them. Comments under the posts live in GitHub Discussions, through giscus; what readers say on dev.to is fetched by the server and shown next to them.",
   },
   {
     label: "For machines",
