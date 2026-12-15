@@ -130,6 +130,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      // Avatars of the dev.to commenters shown under a post (ADR-0008), served
+      // from this site so a reader's browser never calls dev.to.
+      {
+        protocol: "https",
+        hostname: "media2.dev.to",
+      },
     ],
   },
 };

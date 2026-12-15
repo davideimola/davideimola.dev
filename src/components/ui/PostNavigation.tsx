@@ -5,36 +5,30 @@ interface PostNavigationProps {
   next: BlogPost | null;
 }
 
+// The chronological neighbours, one quiet line under the related posts
+// (docs/adr/0008-*): a date is a weak reason to read something next, so it
+// no longer takes two cards.
 export function PostNavigation({ prev, next }: PostNavigationProps) {
   if (!prev && !next) return null;
 
+  const linkCls =
+    "min-w-0 text-fg-subtle no-underline hover:text-accent transition-colors duration-150";
   return (
-    <nav className="mt-12 pt-8 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <nav
+      aria-label="Older and newer posts"
+      className="mt-8 flex flex-col sm:flex-row sm:justify-between gap-2 font-mono text-[13px]"
+    >
       {prev ? (
-        <a
-          href={`/blog/${prev.slug}`}
-          className="group flex flex-col gap-1 p-4 border border-border bg-surface hover:border-fg transition-colors duration-150 no-underline"
-        >
-          <span className="font-mono text-[12px] text-fg-subtle tracking-[0.06em]">OLDER</span>
-          <span className="font-sans text-[17px] font-semibold tracking-[-0.01em] text-fg group-hover:text-accent transition-colors duration-150 line-clamp-2">
-            {prev.title}
-          </span>
+        <a href={`/blog/${prev.slug}`} className={linkCls}>
+          ← {prev.title}
         </a>
       ) : (
-        <div />
+        <span />
       )}
-      {next ? (
-        <a
-          href={`/blog/${next.slug}`}
-          className="group flex flex-col gap-1 p-4 border border-border bg-surface hover:border-fg transition-colors duration-150 no-underline sm:text-right"
-        >
-          <span className="font-mono text-[12px] text-fg-subtle tracking-[0.06em]">NEWER</span>
-          <span className="font-sans text-[17px] font-semibold tracking-[-0.01em] text-fg group-hover:text-accent transition-colors duration-150 line-clamp-2">
-            {next.title}
-          </span>
+      {next && (
+        <a href={`/blog/${next.slug}`} className={`${linkCls} sm:text-right`}>
+          {next.title} →
         </a>
-      ) : (
-        <div />
       )}
     </nav>
   );

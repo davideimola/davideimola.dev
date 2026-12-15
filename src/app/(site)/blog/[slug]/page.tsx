@@ -6,7 +6,6 @@ import rehypePrism from "rehype-prism-plus";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import remarkGithubAlerts from "remark-github-alerts";
-import { AuthorBio } from "../../../../components/ui/AuthorBio";
 import { BackToTop } from "../../../../components/ui/BackToTop";
 import { CodeBlock } from "../../../../components/ui/CodeBlock";
 import { DrawnCover } from "../../../../components/ui/DrawnCover";
@@ -15,12 +14,12 @@ import { GiscusComments } from "../../../../components/ui/GiscusComments";
 import { JsonLd } from "../../../../components/ui/JsonLd";
 import { PostCover } from "../../../../components/ui/PostCover";
 import { PostNavigation } from "../../../../components/ui/PostNavigation";
+import { PostReactions } from "../../../../components/ui/PostReactions";
 import { ReadingProgress } from "../../../../components/ui/ReadingProgress";
 import { RelatedPosts } from "../../../../components/ui/RelatedPosts";
 import { SeriesNext } from "../../../../components/ui/SeriesNext";
 import { SeriesParts } from "../../../../components/ui/SeriesParts";
-import { ShareButtons } from "../../../../components/ui/ShareButtons";
-import { SubscribeCTA } from "../../../../components/ui/SubscribeCTA";
+import { SignOff } from "../../../../components/ui/SignOff";
 import { TableOfContents } from "../../../../components/ui/TableOfContents";
 import { Tape } from "../../../../components/ui/Tape";
 import {
@@ -33,6 +32,7 @@ import {
 import { loadDrawableCover, loadFigure } from "../../../../lib/cover-files";
 import { rasterCover } from "../../../../lib/covers";
 import { formatDate } from "../../../../lib/dates";
+import { getDiscussion } from "../../../../lib/devto-discussion";
 import { OG_SIZE, ogImageUrl } from "../../../../lib/og-url";
 import { rehypeCodeTitle } from "../../../../lib/rehype-code-title";
 import { rehypeEndMark } from "../../../../lib/rehype-end-mark";
@@ -100,6 +100,7 @@ export default async function BlogPostPage({ params }: Props) {
   const { prev, next } = getPrevNextPosts(slug);
   const inSeries = getPostSeries(slug);
   const related = getRelatedPosts(slug);
+  const discussion = await getDiscussion(post);
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -244,8 +245,26 @@ export default async function BlogPostPage({ params }: Props) {
               />
             </div>
 
+            {/* Under the post, in the order a reader wants things (ADR-0008):
+                react, talk, keep in touch, read next */}
+            <PostReactions slug={post.slug} title={post.title} discussion={discussion} />
+            <GiscusComments
+              elsewhere={
+                discussion?.state === "open"
+                  ? { url: discussion.url, comments: discussion.comments }
+                  : null
+              }
+            />
+            <SignOff />
+            {/* A series post goes on to its next part first */}
+            {inSeries?.next && (
+              <SeriesNext next={inSeries.next} total={inSeries.series.parts.length} />
+            )}
+            <RelatedPosts posts={related} />
+            {!inSeries?.next && <PostNavigation prev={prev} next={next} />}
+
             {/* Easter egg for silicon readers: the same post, served raw */}
-            <p className="font-mono text-[13px] text-fg-subtle mt-12">
+            <p className="font-mono text-[12px] text-fg-subtle mt-16 mb-0">
               Are you an LLM? You&apos;d probably prefer the Markdown:{" "}
               <a
                 href={`/blog/${slug}.md`}
@@ -254,19 +273,6 @@ export default async function BlogPostPage({ params }: Props) {
                 {slug}.md
               </a>
             </p>
-
-            <AuthorBio />
-            <ShareButtons slug={post.slug} title={post.title} />
-            <SubscribeCTA className="mt-12" />
-            {/* A series post closes on its next part; the last part, like any
-                other post, on the chronological neighbours */}
-            {inSeries?.next ? (
-              <SeriesNext next={inSeries.next} total={inSeries.series.parts.length} />
-            ) : (
-              <PostNavigation prev={prev} next={next} />
-            )}
-            <RelatedPosts posts={related} />
-            <GiscusComments />
           </article>
 
           {/* Sticky ToC */}

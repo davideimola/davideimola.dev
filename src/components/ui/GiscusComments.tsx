@@ -18,13 +18,24 @@ function themeUrl(theme: "light" | "dark"): string {
   return `${origin}/giscus-theme${theme === "dark" ? "-dark" : ""}.css`;
 }
 
-export function GiscusComments() {
+interface GiscusCommentsProps {
+  /** The Syndicated copy's discussion, linked from the header when it has comments (ADR-0008). */
+  elsewhere?: { url: string; comments: number } | null;
+}
+
+export function GiscusComments({ elsewhere }: GiscusCommentsProps = {}) {
   const theme = useResolvedTheme();
   if (!REPO_ID || !CATEGORY_ID) return null;
 
   return (
     <section className="mt-12 pt-8 border-t border-border">
-      <SectionHeader title="Comments" tilt={2} className="mb-6" />
+      <SectionHeader
+        title="Comments"
+        tilt={2}
+        className="mb-6"
+        seeAllHref={elsewhere?.comments ? elsewhere.url : undefined}
+        seeAllLabel={elsewhere?.comments ? `${elsewhere.comments} more on dev.to` : undefined}
+      />
       <Giscus
         repo="davideimola/davideimola.dev"
         repoId={REPO_ID}
