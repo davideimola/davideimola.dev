@@ -49,6 +49,7 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 - **Card** — straight, `bg-surface` plus hairline, hover darkens the hairline. Optional `tape` on the top-left edge.
 - **Photo** — a photograph of people: black and white, its colour painted back left to right on hover in the marker's timing. Fills a sized `relative` parent.
 - **Badge** — status pills only (Coming soon, Conference, roles). Never for section labels (tape) or tags (`#tag` in mono).
+- **DisclosureRow** (`ui/DisclosureRow.tsx`): a row of a ruled list that holds more rows, full width on the same hairline, with a plus that turns into a minus. The label is a noun and the detail says how much is inside ("Earlier years", "8 more, 2023 to 2024"). It stays when open, so it also closes. Underlined text is for links that go somewhere, never for a disclosure in a list.
 - **SectionHeader** — tape plus an optional mono "see all" link.
 - **PageHero** — tape `label`, h1, lead. Every page uses it.
 - **NavBar** — sticky, S mark plus bold wordmark, four sans links (Writing, Built, Talks, About), current page in ink with a 2px underline, search, theme toggle, mobile menu behind a 44px ink-framed button.
@@ -70,6 +71,17 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 Portraits and photos of people are black and white (`Photo`) and take their colour back on hover, swept in left to right. A tape may sit on a photo's edge; the mark never sits on a photo.
 
 Blog covers are monoline ink illustrations on paper with exactly one red detail, shown as they are (see CLAUDE.md, Rules).
+
+## Usability
+
+The brand's "Clarity" rules (docs/brand.md) applied to the web, after NN/g. Only the rules a page here already follows; the research behind them is `docs/research/sharing-page-speaker-organizer.md`.
+
+- **Lists over cards for uniform records.** Talks and events share their fields, so they are ruled rows with the same columns in the same order. Cards are for things that differ (the home slots).
+- **Show the evidence; disclose the rest.** What most visitors come for stays in view. A disclosure holds what few need (interviews and streams) or what is older, and its label says what is inside and how much.
+- **Dated lists: the recent years in view, the older ones behind an "Earlier years" `DisclosureRow`.** The current year, the one before and anything ahead are always shown. Not numbered pages, which make a reader lose the present to see the past; not "the last N rows", which cuts a year in half.
+- **No filters on a small collection.** Under about 100 items a reader scans faster than they filter.
+- **A secondary list is denser than the primary one.** On `/sharing` the organised events back On stage up, so their rows are shorter and quieter than the talks'. A section's weight matches its role on the page.
+- **One visual per section.** A real photograph earns attention; two compete for it.
 
 ## Spacing and layout
 

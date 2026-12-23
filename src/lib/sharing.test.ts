@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
-import type { Talk } from "./content";
+import type { Host, Talk } from "./content";
 import {
   city,
   describeKind,
   eventName,
   hostedBy,
+  hostLifecycle,
+  hostSeries,
+  legendHosts,
   listJoin,
   organisedByKind,
   organisedByYear,
   sessionDetail,
   sessionsByYear,
   sharingStats,
+  splitRecentYears,
   stageTitle,
 } from "./sharing";
 
@@ -186,5 +190,83 @@ describe("MC of someone else's event", () => {
     expect(stageTitle(mc)).toBe("Master of ceremonies");
     expect(sessionDetail(mc)).toBe("MC");
     expect(stageTitle(t("s", "2024-01-01", { session }))).toBe("S");
+  });
+});
+
+const host = (slug: string, extra: Partial<Host> = {}): Host => ({
+  slug,
+  name: `Host ${slug}`,
+  kind: "community",
+  role: "Co-founder",
+  from: 2022,
+  lead: "",
+  ...extra,
+});
+
+describe("hostLifecycle", () => {
+  it("says an open period as since", () => {
+    expect(hostLifecycle(host("a", { from: 2026 }))).toBe("Co-founder · since 2026");
+  });
+  it("says a closed community's period and that it closed", () => {
+    expect(hostLifecycle(host("a", { to: 2026 }))).toBe("Co-founder · 2022 to 2026 · closed");
+  });
+  it("gives an employer only the role and the years, it did not close", () => {
+    expect(hostLifecycle(host("a", { kind: "employer", role: "Organiser", from: 2026 }))).toBe(
+      "Organiser · 2026"
+    );
+    expect(
+      hostLifecycle(host("a", { kind: "employer", role: "Organiser", from: 2025, to: 2026 }))
+    ).toBe("Organiser · 2025 to 2026");
+  });
+});
+
+describe("legendHosts", () => {
+  it("keeps the communities, the active ones first, then the most recently closed", () => {
+    const hosts = [
+      host("old", { from: 2018, to: 2020 }),
+      host("work", { kind: "employer" }),
+      host("closed", { from: 2022, to: 2026 }),
+      host("now", { from: 2026 }),
+    ];
+    expect(legendHosts(hosts).map((h) => h.slug)).toEqual(["now", "closed", "old"]);
+  });
+});
+
+describe("hostSeries", () => {
+  it("counts a Host's conference editions, their span and city", () => {
+    const talks = [
+      t("osd25", "2025-03-21", { event: "Open Source Day 2025", organizer: true, host: "sh" }),
+      t("osd23", "2023-03-28", { event: "Open Source Day 2023", organizer: true, host: "sh" }),
+      t("meet", "2024-01-01", { type: "Meetup", organizer: true, host: "sh" }),
+      t("other", "2024-05-01", { event: "Other 2024", organizer: true, host: "x" }),
+    ];
+    expect(hostSeries(talks, "sh")).toEqual({
+      name: "Open Source Day",
+      editions: 2,
+      first: "2023",
+      last: "2025",
+      city: "Florence",
+    });
+  });
+  it("is null for a Host without a conference", () => {
+    expect(
+      hostSeries([t("m", "2024-01-01", { type: "Meetup", host: "sh", organizer: true })], "sh")
+    ).toBeNull();
+  });
+});
+
+describe("splitRecentYears", () => {
+  const groups = ["2027", "2026", "2025", "2024", "2022"].map((year) => ({
+    year,
+    talks: [t(year, `${year}-02-01`)],
+  }));
+  it("keeps the current year, the year before and anything ahead in view", () => {
+    const { recent, earlier } = splitRecentYears(groups, new Date("2026-12-23"));
+    expect(recent.map((g) => g.year)).toEqual(["2027", "2026", "2025"]);
+    expect(earlier.map((g) => g.year)).toEqual(["2024", "2022"]);
+  });
+  it("moves the window with the calendar", () => {
+    const { recent } = splitRecentYears(groups, new Date("2027-01-10"));
+    expect(recent.map((g) => g.year)).toEqual(["2027", "2026"]);
   });
 });

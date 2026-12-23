@@ -1,7 +1,7 @@
 // The shape of /sharing, derived from talks.json: the header numbers, the
 // sessions and the organised events grouped by year. Pure, so it is tested
 // rather than eyeballed. Types only from content.ts (it reads the filesystem).
-import type { Talk } from "./content";
+import type { Host, Talk } from "./content";
 import { isOnStage, todayKey } from "./home-cards";
 
 export interface SharingStats {
@@ -160,5 +160,66 @@ export function describeKind(k: OrganisedKind): { title: string; line: string } 
   return {
     title: `${k.kind}s`,
     line: `${k.count} since ${first}, in ${where}. The latest: ${k.latest.event}.`,
+  };
+}
+
+/** "Co-founder · since 2026", "Co-founder · 2022 to 2026 · closed", "Organiser · 2026". */
+export function hostLifecycle(host: Host): string {
+  if (host.to === undefined) {
+    return host.kind === "employer"
+      ? `${host.role} · ${host.from}`
+      : `${host.role} · since ${host.from}`;
+  }
+  const span = host.from === host.to ? `${host.from}` : `${host.from} to ${host.to}`;
+  return host.kind === "employer" ? `${host.role} · ${span}` : `${host.role} · ${span} · closed`;
+}
+
+/**
+ * The Hosts /sharing introduces before its list: communities only (an
+ * employer is named on its event's row), the active ones first, then the
+ * most recently closed.
+ */
+export function legendHosts(hosts: Host[]): Host[] {
+  const end = (h: Host) => h.to ?? Number.POSITIVE_INFINITY;
+  return hosts.filter((h) => h.kind === "community").sort((a, b) => end(b) - end(a));
+}
+
+export interface HostSeries {
+  name: string;
+  editions: number;
+  first: string;
+  last: string;
+  city: string;
+}
+
+/** A Host's recurring conference (CONTEXT.md, "Series"), counted from its editions. */
+export function hostSeries(talks: Talk[], host: string): HostSeries | null {
+  const editions = hostedBy(talks, host)
+    .filter((t) => t.type === "Conference")
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (editions.length === 0) return null;
+  const latest = editions[editions.length - 1];
+  return {
+    name: eventName(latest.event),
+    editions: editions.length,
+    first: editions[0].date.slice(0, 4),
+    last: latest.date.slice(0, 4),
+    city: city(latest.location),
+  };
+}
+
+/**
+ * Year groups split for the "Earlier years" row: the current year, the one
+ * before and anything ahead stay in view; the rest waits behind it.
+ * Whole years only, so a year is never cut in half.
+ */
+export function splitRecentYears(
+  groups: YearRows[],
+  today: Date
+): { recent: YearRows[]; earlier: YearRows[] } {
+  const cutoff = today.getFullYear() - 1;
+  return {
+    recent: groups.filter((g) => Number(g.year) >= cutoff),
+    earlier: groups.filter((g) => Number(g.year) < cutoff),
   };
 }
