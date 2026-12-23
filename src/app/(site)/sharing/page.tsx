@@ -19,6 +19,7 @@ import {
   sessionDetail,
   sessionsByYear,
   sharingStats,
+  stageTitle,
 } from "../../../lib/sharing";
 import { talkSkillsLinks } from "../../../lib/skills";
 import { feedbackHost, isFeedbackOpen } from "../../../lib/talk-feedback";
@@ -278,7 +279,7 @@ export default function SharingPage() {
                   <When year={i === 0 ? group.year : null} date={talk.date} />
                   <span className="flex flex-col gap-1">
                     <span className="font-sans font-semibold text-[18px] md:text-[20px] leading-[1.3] tracking-[-0.015em] text-fg">
-                      {talk.session?.title}
+                      {stageTitle(talk)}
                     </span>
                     <span className="font-sans text-[15px] text-fg-subtle">
                       {sessionDetail(talk)}

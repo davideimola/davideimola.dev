@@ -26,7 +26,8 @@ import {
 import { readContentJson } from "../../lib/content-json";
 import { formatDayMonth } from "../../lib/dates";
 import { type Hiring, openHiring } from "../../lib/hiring";
-import { city, eventName, hostedBy, organisedByKind } from "../../lib/sharing";
+import { isOnStage } from "../../lib/home-cards";
+import { city, eventName, hostedBy, organisedByKind, stageTitle } from "../../lib/sharing";
 import { collectionAnchor, getSkillCollectionEntries } from "../../lib/skills";
 import { ALL_PROFILES, CAL_COM_URL, SOCIAL_PROFILES } from "../../lib/social";
 import { upcomingBesidesRated } from "../../lib/talk-feedback";
@@ -204,11 +205,7 @@ export default function LinksPage() {
   // Live only during a talk's rating window, which the entry in talks.json
   // carries. Nothing here is edited on the day.
   const ratingTalks = getFeedbackOpenTalks();
-  const nextTalks = upcomingBesidesRated(
-    getUpcomingTalks().filter((t) => t.session),
-    ratingTalks,
-    2
-  );
+  const nextTalks = upcomingBesidesRated(getUpcomingTalks().filter(isOnStage), ratingTalks, 2);
   const flagship = projects.find((p) => p.flagship && p.status === "active");
   const flagshipPost = flagship?.post ? getPostBySlug(flagship.post) : null;
   const association = projects.find((p) => p.slug === ASSOCIATION);
@@ -370,7 +367,7 @@ export default function LinksPage() {
             key={talk.slug}
             href={`${SITE}/sharing#${talk.slug}`}
             kicker={`${eventName(talk.event)} · ${city(talk.location)}`}
-            title={talk.session?.title ?? talk.event}
+            title={stageTitle(talk)}
             thumb={<CalendarLeaf talk={talk} />}
           />
         ))}

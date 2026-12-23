@@ -2,7 +2,7 @@
 // sessions and the organised events grouped by year. Pure, so it is tested
 // rather than eyeballed. Types only from content.ts (it reads the filesystem).
 import type { Talk } from "./content";
-import { todayKey } from "./home-cards";
+import { isOnStage, todayKey } from "./home-cards";
 
 export interface SharingStats {
   onStage: number;
@@ -13,9 +13,18 @@ export interface SharingStats {
 
 const isInterview = (t: Talk) => t.type === "Podcast/Stream" || t.session?.format === "Interview";
 
-/** Sessions Davide gives on a stage: talks, workshops, panels. Not interviews. */
+/**
+ * Davide on a stage: talks, workshops, panels, and the events he is the MC of
+ * for someone else. Not interviews.
+ */
 export function stageSessions(talks: Talk[]): Talk[] {
-  return talks.filter((t) => t.session && !isInterview(t));
+  return talks.filter((t) => isOnStage(t) && !isInterview(t));
+}
+
+/** What he does there: the session title, or his role when he has no session. */
+export function stageTitle(talk: Talk): string {
+  if (talk.session) return talk.session.title;
+  return talk.mc ? "Master of ceremonies" : talk.event;
 }
 
 export function interviews(talks: Talk[]): Talk[] {
@@ -25,7 +34,8 @@ export function interviews(talks: Talk[]): Talk[] {
 export function sharingStats(talks: Talk[]): SharingStats {
   const years = talks.map((t) => Number(t.date.slice(0, 4))).filter(Boolean);
   return {
-    onStage: stageSessions(talks).length,
+    // "talks on stage": the MC appearances are on stage but are not talks.
+    onStage: stageSessions(talks).filter((t) => t.session).length,
     organised: talks.filter((t) => t.organizer).length,
     interviews: interviews(talks).length,
     since: years.length > 0 ? Math.min(...years) : null,
@@ -76,6 +86,7 @@ export function isUpcoming(talk: Talk, today: Date): boolean {
 
 /** Session format plus who it was given with: "Workshop, with Lorenzo Bugli". */
 export function sessionDetail(talk: Talk): string {
+  if (!talk.session && talk.mc) return "MC";
   const format = talk.session?.format ?? "Talk";
   return talk.session?.coSpeaker ? `${format}, with ${talk.session.coSpeaker}` : format;
 }
