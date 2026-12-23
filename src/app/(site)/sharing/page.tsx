@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CopyButton } from "../../../components/ui/CopyButton";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
 import { Photo } from "../../../components/ui/Photo";
+import { PrototypeSwitcher } from "../../../components/ui/PrototypeSwitcher";
 import { Tape } from "../../../components/ui/Tape";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import { getAllTalks, type Talk } from "../../../lib/content";
@@ -23,6 +25,7 @@ import {
 } from "../../../lib/sharing";
 import { talkSkillsLinks } from "../../../lib/skills";
 import { feedbackHost, isFeedbackOpen } from "../../../lib/talk-feedback";
+import { PROTOTYPE_VARIANTS, VariantA, VariantB, VariantC, VariantD } from "./prototype-organising";
 
 const DESCRIPTION = "Talks, workshops, and events on AI, security, Go, and open source.";
 
@@ -173,11 +176,20 @@ function Side({
         {tape}
       </Tape>
       <p className="m-0 font-sans text-[15px] leading-[1.55] text-fg-subtle">{children}</p>
+      <Suspense>
+        <PrototypeSwitcher variants={PROTOTYPE_VARIANTS} />
+      </Suspense>
     </div>
   );
 }
 
-export default function SharingPage() {
+export default async function SharingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ variant?: string }>;
+}) {
+  // PROTOTYPE: ?variant= swaps the Organising section.
+  const variant = (await searchParams).variant ?? "current";
   const allTalks = getAllTalks();
   const today = new Date();
   const stats = sharingStats(allTalks);
@@ -334,107 +346,115 @@ export default function SharingPage() {
         </div>
       </section>
 
+      {variant === "A" && <VariantA talks={allTalks} />}
+      {variant === "B" && <VariantB talks={allTalks} />}
+      {variant === "C" && <VariantC talks={allTalks} />}
+      {variant === "D" && <VariantD talks={allTalks} />}
       {/* Organising: the community first, then the same ruled index by year as On stage. */}
-      <section
-        id="organising"
-        className="mt-16 md:mt-24 pt-10 border-t border-rule grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-8 lg:gap-14 scroll-mt-28"
-      >
-        <Side tape="Organising" tilt={2}>
-          The rooms I help fill, so other people can share too.
-        </Side>
-        <div className="flex flex-col gap-12 min-w-0">
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 md:gap-10 items-start">
-            <div className="flex flex-col gap-[18px]">
-              <h3 className="m-0 font-sans font-bold text-[28px] md:text-[32px] tracking-[-0.03em] text-fg">
-                Schrodinger Hat
-              </h3>
-              <p className="m-0 font-sans text-[17px] md:text-[18px] leading-[1.6] text-fg-body">
-                The open source non-profit I co-founded and ran from 2022 to 2026, a registered
-                Italian association (APS) that hosted 100+ speakers and took open source into
-                schools. Every spring it ran Open Source Day, a free, sponsor-funded conference in
-                Florence on open source culture (five editions, about 400 attendees in 2026), and in
-                between, meetups wherever there was a room and a topic worth it. It closed at the
-                end of 2026; this is what it did.
-              </p>
-            </div>
-            <figure className="m-0 flex flex-col gap-2.5">
-              <div className="relative w-full aspect-[3/2]">
-                <Photo
-                  src="/images/osday-audience.webp"
-                  alt="The Open Source Day audience in Florence"
-                  sizes="(min-width: 768px) 420px, 100vw"
-                />
+      {variant === "current" && (
+        <section
+          id="organising"
+          className="mt-16 md:mt-24 pt-10 border-t border-rule grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-8 lg:gap-14 scroll-mt-28"
+        >
+          <Side tape="Organising" tilt={2}>
+            The rooms I help fill, so other people can share too.
+          </Side>
+          <div className="flex flex-col gap-12 min-w-0">
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 md:gap-10 items-start">
+              <div className="flex flex-col gap-[18px]">
+                <h3 className="m-0 font-sans font-bold text-[28px] md:text-[32px] tracking-[-0.03em] text-fg">
+                  Schrodinger Hat
+                </h3>
+                <p className="m-0 font-sans text-[17px] md:text-[18px] leading-[1.6] text-fg-body">
+                  The open source non-profit I co-founded and ran from 2022 to 2026, a registered
+                  Italian association (APS) that hosted 100+ speakers and took open source into
+                  schools. Every spring it ran Open Source Day, a free, sponsor-funded conference in
+                  Florence on open source culture (five editions, about 400 attendees in 2026), and
+                  in between, meetups wherever there was a room and a topic worth it. It closed at
+                  the end of 2026; this is what it did.
+                </p>
               </div>
-              <figcaption className="font-mono text-[13px] text-fg-subtle">
-                Open Source Day, Florence
-              </figcaption>
-            </figure>
-          </div>
+              <figure className="m-0 flex flex-col gap-2.5">
+                <div className="relative w-full aspect-[3/2]">
+                  <Photo
+                    src="/images/osday-audience.webp"
+                    alt="The Open Source Day audience in Florence"
+                    sizes="(min-width: 768px) 420px, 100vw"
+                  />
+                </div>
+                <figcaption className="font-mono text-[13px] text-fg-subtle">
+                  Open Source Day, Florence
+                </figcaption>
+              </figure>
+            </div>
 
-          {/* What it runs, folded by kind: a second long list under On stage
+            {/* What it runs, folded by kind: a second long list under On stage
               would read as more of the same, so the full list waits behind a
               disclosure the way the interviews do. */}
-          <ul className="m-0 p-0 list-none grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-            {kinds.map((k) => {
-              const { title, line } = describeKind(k);
-              return (
-                <li key={k.kind} className="flex flex-col gap-2 pt-4 border-t border-rule">
-                  <span className="font-mono text-[13px] text-fg-subtle">{k.kind}</span>
-                  <span className="font-sans font-bold text-[22px] md:text-[24px] leading-[1.15] tracking-[-0.025em] text-fg">
-                    {title}
-                  </span>
-                  <span className="font-sans text-[16px] leading-[1.55] text-fg-muted">{line}</span>
-                </li>
-              );
-            })}
-          </ul>
+            <ul className="m-0 p-0 list-none grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+              {kinds.map((k) => {
+                const { title, line } = describeKind(k);
+                return (
+                  <li key={k.kind} className="flex flex-col gap-2 pt-4 border-t border-rule">
+                    <span className="font-mono text-[13px] text-fg-subtle">{k.kind}</span>
+                    <span className="font-sans font-bold text-[22px] md:text-[24px] leading-[1.15] tracking-[-0.025em] text-fg">
+                      {title}
+                    </span>
+                    <span className="font-sans text-[16px] leading-[1.55] text-fg-muted">
+                      {line}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
 
-          <details className="group">
-            <summary className="cursor-pointer list-none font-sans font-semibold text-[16px] text-fg self-start">
-              <span className="border-b border-fg pb-0.5 hover:text-accent hover:border-accent">
-                All {stats.organised} events, by year
-              </span>
-            </summary>
-            <div className="mt-5">
-              <div className="flex flex-col min-w-0">
-                <div className="hidden md:grid grid-cols-[96px_minmax(0,1fr)_140px_150px] gap-6 pb-3 border-b border-rule font-mono text-[13px] text-fg-subtle">
-                  <span>When</span>
-                  <span>Event</span>
-                  <span>Kind</span>
-                  <span>Where</span>
-                </div>
-                {organised.map((group) => (
-                  <div key={group.year} className="border-t md:border-t-0 border-rule">
-                    {group.talks.map((talk, i) => (
-                      <div
-                        key={talk.slug}
-                        id={talk.slug}
-                        className="scroll-mt-28 grid grid-cols-1 md:grid-cols-[96px_minmax(0,1fr)_140px_150px] gap-x-6 gap-y-1 py-4 border-b border-border items-baseline"
-                      >
-                        <When year={i === 0 ? group.year : null} date={talk.date} />
-                        <span className="font-sans font-semibold text-[17px] md:text-[18px] leading-[1.3] tracking-[-0.015em] text-fg">
-                          {/* Only a conference series carries its year in the name;
-                            a meetup title can end in one ("Dev/DevRel nel 2024"). */}
-                          {talk.type === "Conference" ? eventName(talk.event) : talk.event}
-                        </span>
-                        <span className="md:hidden font-sans text-[15px] text-fg-muted">
-                          {talk.type} · {city(talk.location)}
-                        </span>
-                        <span className="hidden md:block font-sans text-[16px] text-fg-muted">
-                          {talk.type}
-                        </span>
-                        <span className="hidden md:block font-sans text-[16px] text-fg-muted">
-                          {city(talk.location)}
-                        </span>
-                      </div>
-                    ))}
+            <details className="group">
+              <summary className="cursor-pointer list-none font-sans font-semibold text-[16px] text-fg self-start">
+                <span className="border-b border-fg pb-0.5 hover:text-accent hover:border-accent">
+                  All {stats.organised} events, by year
+                </span>
+              </summary>
+              <div className="mt-5">
+                <div className="flex flex-col min-w-0">
+                  <div className="hidden md:grid grid-cols-[96px_minmax(0,1fr)_140px_150px] gap-6 pb-3 border-b border-rule font-mono text-[13px] text-fg-subtle">
+                    <span>When</span>
+                    <span>Event</span>
+                    <span>Kind</span>
+                    <span>Where</span>
                   </div>
-                ))}
+                  {organised.map((group) => (
+                    <div key={group.year} className="border-t md:border-t-0 border-rule">
+                      {group.talks.map((talk, i) => (
+                        <div
+                          key={talk.slug}
+                          id={talk.slug}
+                          className="scroll-mt-28 grid grid-cols-1 md:grid-cols-[96px_minmax(0,1fr)_140px_150px] gap-x-6 gap-y-1 py-4 border-b border-border items-baseline"
+                        >
+                          <When year={i === 0 ? group.year : null} date={talk.date} />
+                          <span className="font-sans font-semibold text-[17px] md:text-[18px] leading-[1.3] tracking-[-0.015em] text-fg">
+                            {/* Only a conference series carries its year in the name;
+                            a meetup title can end in one ("Dev/DevRel nel 2024"). */}
+                            {talk.type === "Conference" ? eventName(talk.event) : talk.event}
+                          </span>
+                          <span className="md:hidden font-sans text-[15px] text-fg-muted">
+                            {talk.type} · {city(talk.location)}
+                          </span>
+                          <span className="hidden md:block font-sans text-[16px] text-fg-muted">
+                            {talk.type}
+                          </span>
+                          <span className="hidden md:block font-sans text-[16px] text-fg-muted">
+                            {city(talk.location)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </details>
-        </div>
-      </section>
+            </details>
+          </div>
+        </section>
+      )}
 
       {/* Speaker kit */}
       <section
@@ -569,6 +589,9 @@ export default function SharingPage() {
           </div>
         </div>
       </section>
+      <Suspense>
+        <PrototypeSwitcher variants={PROTOTYPE_VARIANTS} />
+      </Suspense>
     </div>
   );
 }
