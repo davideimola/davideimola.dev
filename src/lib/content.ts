@@ -60,6 +60,28 @@ export interface Talk {
   tags: string[];
 }
 
+/**
+ * The organisation an organised event was run for (CONTEXT.md, "Host"). The
+ * period is Davide's time organising under it, not the organisation's life:
+ * no `to` means he still does.
+ */
+export interface Host {
+  /** What `Talk.host` names. */
+  slug: string;
+  name: string;
+  /** Employers are Hosts too, but only communities make the /sharing legend. */
+  kind: "community" | "employer";
+  /** His role there: "Co-founder", "Organiser". */
+  role: string;
+  from: number;
+  to?: number;
+  /** One sentence on what it is or was: every community has one, for the legend. */
+  lead?: string;
+  link?: { label: string; href: string };
+  /** What comes next before it has a date; once dated it is a talk instead. */
+  upcoming?: { title: string; city: string };
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -252,6 +274,12 @@ export function getFeedbackOpenTalks(now: Date = new Date()): Talk[] {
   return loadTalks()
     .filter((t) => isFeedbackOpen(t, now))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}
+
+// ── Hosts ─────────────────────────────────────────────────────────────────
+
+export function getAllHosts(): Host[] {
+  return readContentJson<Host[]>("hosts.json");
 }
 
 // ── Projects ──────────────────────────────────────────────────────────────

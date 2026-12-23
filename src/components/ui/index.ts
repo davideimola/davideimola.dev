@@ -5,6 +5,7 @@ export { Card } from "./Card";
 export { CodeBlock } from "./CodeBlock";
 export { CopyButton } from "./CopyButton";
 export { CoverTile } from "./CoverTile";
+export { EarlierYears } from "./EarlierYears";
 export { JsonLd } from "./JsonLd";
 export { PageHero } from "./PageHero";
 export { PostComments } from "./PostComments";

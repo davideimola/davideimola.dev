@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "verona-devs",
+    "name": "Verona Devs",
+    "kind": "community",
+    "role": "Co-founder",
+    "from": 2026,
+    "lead": "A community for the developers of Verona, on Telegram: one place to meet the people who build software in the city.",
+    "link": { "label": "Join on Telegram", "href": "https://t.me/verona_devs" },
+    "upcoming": { "title": "First meetup in the works", "city": "Verona" }
+  },
+  {
+    "slug": "schrodinger-hat",
+    "name": "Schrodinger Hat",
+    "kind": "community",
+    "role": "Co-founder",
+    "from": 2022,
+    "to": 2026,
+    "lead": "An open source non-profit, registered in Italy as an APS: 100+ speakers hosted, meetups wherever there was a room and a topic worth it, and open source taken into schools."
+  },
+  {
+    "slug": "redcarbon",
+    "name": "RedCarbon",
+    "kind": "employer",
+    "role": "Organiser",
+    "from": 2026
+  }
+]

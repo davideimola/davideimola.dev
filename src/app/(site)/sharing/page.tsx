@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
 import { CopyButton } from "../../../components/ui/CopyButton";
+import { EarlierYears } from "../../../components/ui/EarlierYears";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
-import { getAllTalks, type Talk } from "../../../lib/content";
+import { getAllHosts, getAllTalks, type Talk } from "../../../lib/content";
 import { formatDayMonth, formatMonthYear } from "../../../lib/dates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 import {
   city,
-  describeKind,
   eventName,
+  hostLifecycle,
+  hostSeries,
   interviews,
   isUpcoming,
-  organisedByKind,
+  legendHosts,
   organisedByYear,
   sessionDetail,
   sessionsByYear,
   sharingStats,
+  splitRecentYears,
   stageTitle,
+  type YearRows,
 } from "../../../lib/sharing";
 import { talkSkillsLinks } from "../../../lib/skills";
 import { feedbackHost, isFeedbackOpen } from "../../../lib/talk-feedback";
@@ -88,10 +92,10 @@ const TOPICS = [
 ];
 
 const SHORT_BIO =
-  "Davide Imola is a Tech Lead at RedCarbon, where he builds the AI agents behind an AI cybersecurity platform. He writes and speaks about the part of AI nobody demos: security. From 2022 to 2026 he co-founded and ran Schrodinger Hat and Open Source Day.";
+  "Davide Imola is a Tech Lead at RedCarbon, where he builds the AI agents behind an AI cybersecurity platform. He writes and speaks about the part of AI nobody demos: security. From 2022 to 2026 he co-founded and ran Schrodinger Hat, an open source non-profit. Today he is a co-founder of Verona Devs, a community for the developers of Verona.";
 
 const LONG_BIO =
-  "Davide Imola is a Tech Lead at RedCarbon, where he sets the technical direction of an AI cybersecurity platform and builds the AI agents that run on it. He got there through ten years of DevOps and platform engineering, mostly in Go and Kubernetes.\n\nHis work sits where AI meets security, in both directions: AI agents that do real security work, and the code AI writes that still has to be secured. Argus, his open source AI security review agent in Go, is where both meet, and he writes and speaks about the part of AI nobody demos.\n\nFrom 2022 to 2026 he co-founded and ran Schrodinger Hat, a registered Italian non-profit open source association that hosted more than 100 speakers and ran events in schools, and organised Open Source Day, its free conference in Florence: five editions, about 400 attendees in 2026. He has spoken at GoLab, WeAreDevelopers World Congress, KCD Italy, reactjsday and DevSecOps Day, and he still lives by the line that got him on stage: what you learn, you must share.";
+  "Davide Imola is a Tech Lead at RedCarbon, where he sets the technical direction of an AI cybersecurity platform and builds the AI agents that run on it. He got there through ten years of DevOps and platform engineering, mostly in Go and Kubernetes.\n\nHis work sits where AI meets security, in both directions: AI agents that do real security work, and the code AI writes that still has to be secured. Argus, his open source AI security review agent in Go, is where both meet, and he writes and speaks about the part of AI nobody demos.\n\nFrom 2022 to 2026 he co-founded and ran Schrodinger Hat, a registered Italian non-profit open source association that hosted more than 100 speakers and ran events in schools, and organised four of the five editions of Open Source Day, its free conference in Florence, with about 400 attendees in 2026. In Verona, where he lives, he co-founded Verona Devs, a community for the developers of the city. He has spoken at GoLab, WeAreDevelopers World Congress, KCD Italy, reactjsday and DevSecOps Day, and he still lives by the line that got him on stage: what you learn, you must share.";
 
 const inlineLink = "text-fg border-b border-fg no-underline hover:text-accent hover:border-accent";
 
@@ -158,6 +162,92 @@ function When({ year, date }: { year: string | null; date: string }) {
   );
 }
 
+// The On stage rows of some years, ruled, the year once per group.
+function StageYears({ groups, today }: { groups: YearRows[]; today: Date }) {
+  return groups.map((group) => (
+    <div key={group.year} className="border-t md:border-t-0 border-rule">
+      {group.talks.map((talk, i) => (
+        <div
+          key={talk.slug}
+          id={talk.slug}
+          className="scroll-mt-28 grid grid-cols-1 md:grid-cols-[96px_minmax(0,1fr)_220px_150px] lg:grid-cols-[96px_minmax(0,1fr)_260px_150px] gap-x-6 gap-y-1.5 py-5 border-b border-border items-baseline"
+        >
+          <When year={i === 0 ? group.year : null} date={talk.date} />
+          <span className="flex flex-col gap-1">
+            <span className="font-sans font-semibold text-[18px] md:text-[20px] leading-[1.3] tracking-[-0.015em] text-fg">
+              {stageTitle(talk)}
+            </span>
+            <span className="font-sans text-[15px] text-fg-subtle">{sessionDetail(talk)}</span>
+          </span>
+          <span className="font-sans text-[16px] text-fg-muted">
+            {eventName(talk.event)} · {city(talk.location)}
+          </span>
+          <span className="font-mono text-[14px]">
+            <Material talk={talk} today={today} />
+          </span>
+        </div>
+      ))}
+    </div>
+  ));
+}
+
+// Organised events are evidence for On stage, not its equal: denser rows,
+// the Host as a label. On phones the day, city and Host share a second line.
+const ORGANISED_COLS =
+  "grid grid-cols-[56px_minmax(0,1fr)] md:grid-cols-[56px_64px_minmax(0,1fr)_120px_150px] gap-x-5 gap-y-0.5";
+
+function OrganisedYears({
+  groups,
+  hostName,
+}: {
+  groups: YearRows[];
+  hostName: Map<string, string>;
+}) {
+  return groups.map((group) =>
+    group.talks.map((talk, i) => (
+      <div
+        key={talk.slug}
+        id={talk.slug}
+        className={`scroll-mt-28 ${ORGANISED_COLS} py-2.5 border-b border-border items-baseline`}
+      >
+        <span className="font-sans font-bold text-[17px] tracking-[-0.02em] text-fg">
+          {i === 0 ? group.year : ""}
+        </span>
+        <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
+          {formatDayMonth(talk.date)}
+        </span>
+        <span className="font-sans text-[16px] leading-[1.35] text-fg">
+          {/* Only a conference series carries its year in the name; a meetup
+              title can end in one ("Dev/DevRel nel 2024"). */}
+          <span className="font-semibold">
+            {talk.type === "Conference" ? eventName(talk.event) : talk.event}
+          </span>
+          <span className="text-fg-subtle"> · {talk.type}</span>
+        </span>
+        <span className="hidden md:block font-sans text-[15px] text-fg-muted">
+          {city(talk.location)}
+        </span>
+        <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
+          {hostName.get(talk.host ?? "") ?? ""}
+        </span>
+        <span className="md:hidden col-start-2 font-sans text-[14px] text-fg-subtle">
+          {formatDayMonth(talk.date)} · {city(talk.location)} ·{" "}
+          {hostName.get(talk.host ?? "") ?? ""}
+        </span>
+      </div>
+    ))
+  );
+}
+
+// The span a "Show earlier years" button holds, oldest to newest.
+function earlierSpan(groups: YearRows[]) {
+  return {
+    count: groups.reduce((n, g) => n + g.talks.length, 0),
+    from: groups[groups.length - 1]?.year ?? "",
+    to: groups[0]?.year ?? "",
+  };
+}
+
 function Side({
   tape,
   tilt,
@@ -183,8 +273,12 @@ export default function SharingPage() {
   const stats = sharingStats(allTalks);
   const years = sessionsByYear(allTalks);
   const chats = interviews(allTalks);
-  const organised = organisedByYear(allTalks);
-  const kinds = organisedByKind(allTalks);
+  const stage = splitRecentYears(years, today);
+  const organised = splitRecentYears(organisedByYear(allTalks), today);
+  const hosts = getAllHosts();
+  const legend = legendHosts(hosts);
+  const hostName = new Map(hosts.map((h) => [h.slug, h.name]));
+  const upcoming = legend.filter((h) => h.upcoming);
 
   const talksSchema = {
     "@context": "https://schema.org",
@@ -205,7 +299,9 @@ export default function SharingPage() {
         },
         organizer: {
           "@type": "Organization",
-          name: talk.event,
+          // An event Davide organised was run by its Host; anything else by
+          // the event itself, as far as this page knows.
+          name: (talk.organizer && talk.host && hostName.get(talk.host)) || talk.event,
         },
         performer: {
           "@type": "Person",
@@ -268,33 +364,10 @@ export default function SharingPage() {
             <span>Where</span>
             <span>Material</span>
           </div>
-          {years.map((group) => (
-            <div key={group.year} className="border-t md:border-t-0 border-rule">
-              {group.talks.map((talk, i) => (
-                <div
-                  key={talk.slug}
-                  id={talk.slug}
-                  className="scroll-mt-28 grid grid-cols-1 md:grid-cols-[96px_minmax(0,1fr)_220px_150px] lg:grid-cols-[96px_minmax(0,1fr)_260px_150px] gap-x-6 gap-y-1.5 py-5 border-b border-border items-baseline"
-                >
-                  <When year={i === 0 ? group.year : null} date={talk.date} />
-                  <span className="flex flex-col gap-1">
-                    <span className="font-sans font-semibold text-[18px] md:text-[20px] leading-[1.3] tracking-[-0.015em] text-fg">
-                      {stageTitle(talk)}
-                    </span>
-                    <span className="font-sans text-[15px] text-fg-subtle">
-                      {sessionDetail(talk)}
-                    </span>
-                  </span>
-                  <span className="font-sans text-[16px] text-fg-muted">
-                    {eventName(talk.event)} · {city(talk.location)}
-                  </span>
-                  <span className="font-mono text-[14px]">
-                    <Material talk={talk} today={today} />
-                  </span>
-                </div>
-              ))}
-            </div>
-          ))}
+          <StageYears groups={stage.recent} today={today} />
+          <EarlierYears {...earlierSpan(stage.earlier)}>
+            <StageYears groups={stage.earlier} today={today} />
+          </EarlierYears>
           {chats.length > 0 && (
             <details className="mt-[22px] group">
               <summary className="cursor-pointer list-none font-sans font-semibold text-[16px] text-fg self-start">
@@ -334,105 +407,109 @@ export default function SharingPage() {
         </div>
       </section>
 
-      {/* Organising: the community first, then the same ruled index by year as On stage. */}
+      {/* Organising backs On stage up, so it stays short: the community Hosts
+          as a legend, then every organised event in one compact list with its
+          Host as a label. A new Host is one more legend line, a new event one
+          more row (docs/design-system.md, "Usability"). */}
       <section
         id="organising"
         className="mt-16 md:mt-24 pt-10 border-t border-rule grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-8 lg:gap-14 scroll-mt-28"
       >
         <Side tape="Organising" tilt={2}>
-          The rooms I help fill, so other people can share too.
+          I don't only talk: I help run the rooms where others can too.
         </Side>
-        <div className="flex flex-col gap-12 min-w-0">
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 md:gap-10 items-start">
-            <div className="flex flex-col gap-[18px]">
-              <h3 className="m-0 font-sans font-bold text-[28px] md:text-[32px] tracking-[-0.03em] text-fg">
-                Schrodinger Hat
-              </h3>
-              <p className="m-0 font-sans text-[17px] md:text-[18px] leading-[1.6] text-fg-body">
-                The open source non-profit I co-founded and ran from 2022 to 2026, a registered
-                Italian association (APS) that hosted 100+ speakers and took open source into
-                schools. Every spring it ran Open Source Day, a free, sponsor-funded conference in
-                Florence on open source culture (five editions, about 400 attendees in 2026), and in
-                between, meetups wherever there was a room and a topic worth it. It closed at the
-                end of 2026; this is what it did.
-              </p>
-            </div>
-            <figure className="m-0 flex flex-col gap-2.5">
+        <div className="flex flex-col min-w-0">
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_260px] gap-8 md:gap-10 items-start">
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {legend.map((host) => {
+                const series = hostSeries(allTalks, host.slug);
+                return (
+                  <li
+                    key={host.slug}
+                    className="flex flex-col gap-1.5 py-4 first:pt-0 border-b border-border"
+                  >
+                    <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                      <span className="font-sans font-bold text-[20px] md:text-[22px] tracking-[-0.025em] text-fg">
+                        {host.name}
+                      </span>
+                      <span className="font-mono text-[13px] text-fg-subtle">
+                        {hostLifecycle(host)}
+                      </span>
+                    </span>
+                    <span className="font-sans text-[15px] md:text-[16px] leading-[1.55] text-fg-muted">
+                      {host.lead}
+                      {series && (
+                        <>
+                          {" "}
+                          <span className="text-fg">{series.name}</span>, its yearly conference in{" "}
+                          {series.city}: {series.editions} editions, {series.first} to {series.last}
+                          .
+                        </>
+                      )}
+                      {host.link && (
+                        <>
+                          {" "}
+                          <a href={host.link.href} className={inlineLink}>
+                            {host.link.label}
+                          </a>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {/* The one visual of the section, labelled on its edge. */}
+            <figure className="m-0 relative">
               <div className="relative w-full aspect-[3/2]">
                 <Photo
                   src="/images/osday-audience.webp"
                   alt="The Open Source Day audience in Florence"
-                  sizes="(min-width: 768px) 420px, 100vw"
+                  sizes="(min-width: 768px) 260px, 100vw"
                 />
               </div>
-              <figcaption className="font-mono text-[13px] text-fg-subtle">
-                Open Source Day, Florence
-              </figcaption>
+              <Tape tilt={1} size="sm" className="absolute -top-2.5 left-3">
+                Open Source Day
+              </Tape>
             </figure>
           </div>
 
-          {/* What it runs, folded by kind: a second long list under On stage
-              would read as more of the same, so the full list waits behind a
-              disclosure the way the interviews do. */}
-          <ul className="m-0 p-0 list-none grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-            {kinds.map((k) => {
-              const { title, line } = describeKind(k);
-              return (
-                <li key={k.kind} className="flex flex-col gap-2 pt-4 border-t border-rule">
-                  <span className="font-mono text-[13px] text-fg-subtle">{k.kind}</span>
-                  <span className="font-sans font-bold text-[22px] md:text-[24px] leading-[1.15] tracking-[-0.025em] text-fg">
-                    {title}
-                  </span>
-                  <span className="font-sans text-[16px] leading-[1.55] text-fg-muted">{line}</span>
-                </li>
-              );
-            })}
-          </ul>
-
-          <details className="group">
-            <summary className="cursor-pointer list-none font-sans font-semibold text-[16px] text-fg self-start">
-              <span className="border-b border-fg pb-0.5 hover:text-accent hover:border-accent">
-                All {stats.organised} events, by year
-              </span>
-            </summary>
-            <div className="mt-5">
-              <div className="flex flex-col min-w-0">
-                <div className="hidden md:grid grid-cols-[96px_minmax(0,1fr)_140px_150px] gap-6 pb-3 border-b border-rule font-mono text-[13px] text-fg-subtle">
-                  <span>When</span>
-                  <span>Event</span>
-                  <span>Kind</span>
-                  <span>Where</span>
-                </div>
-                {organised.map((group) => (
-                  <div key={group.year} className="border-t md:border-t-0 border-rule">
-                    {group.talks.map((talk, i) => (
-                      <div
-                        key={talk.slug}
-                        id={talk.slug}
-                        className="scroll-mt-28 grid grid-cols-1 md:grid-cols-[96px_minmax(0,1fr)_140px_150px] gap-x-6 gap-y-1 py-4 border-b border-border items-baseline"
-                      >
-                        <When year={i === 0 ? group.year : null} date={talk.date} />
-                        <span className="font-sans font-semibold text-[17px] md:text-[18px] leading-[1.3] tracking-[-0.015em] text-fg">
-                          {/* Only a conference series carries its year in the name;
-                            a meetup title can end in one ("Dev/DevRel nel 2024"). */}
-                          {talk.type === "Conference" ? eventName(talk.event) : talk.event}
-                        </span>
-                        <span className="md:hidden font-sans text-[15px] text-fg-muted">
-                          {talk.type} · {city(talk.location)}
-                        </span>
-                        <span className="hidden md:block font-sans text-[16px] text-fg-muted">
-                          {talk.type}
-                        </span>
-                        <span className="hidden md:block font-sans text-[16px] text-fg-muted">
-                          {city(talk.location)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ))}
+          <div
+            className={`hidden md:grid ${ORGANISED_COLS} mt-10 pb-2.5 border-b border-rule font-mono text-[13px] text-fg-subtle`}
+          >
+            <span>When</span>
+            <span />
+            <span>Event</span>
+            <span>Where</span>
+            <span>Host</span>
+          </div>
+          <div className="mt-8 md:mt-0 border-t md:border-t-0 border-rule">
+            {upcoming.map((host) => (
+              <div
+                key={host.slug}
+                className={`${ORGANISED_COLS} py-2.5 border-b border-border items-baseline`}
+              >
+                <span className="font-mono text-[13px] text-fg">next</span>
+                <span className="hidden md:block" />
+                <span className="font-sans font-semibold text-[16px] leading-[1.35] text-fg">
+                  {host.upcoming?.title}
+                </span>
+                <span className="hidden md:block font-sans text-[15px] text-fg-muted">
+                  {host.upcoming?.city}
+                </span>
+                <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
+                  {host.name}
+                </span>
+                <span className="md:hidden col-start-2 font-sans text-[14px] text-fg-subtle">
+                  {host.upcoming?.city} · {host.name}
+                </span>
               </div>
-            </div>
-          </details>
+            ))}
+            <OrganisedYears groups={organised.recent} hostName={hostName} />
+          </div>
+          <EarlierYears {...earlierSpan(organised.earlier)}>
+            <OrganisedYears groups={organised.earlier} hostName={hostName} />
+          </EarlierYears>
         </div>
       </section>
 
