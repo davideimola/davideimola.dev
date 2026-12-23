@@ -17,6 +17,19 @@ function talk(slug: string, date: string, session?: Partial<NonNullable<Talk["se
 const TODAY = new Date(2026, 9, 14); // 14 Oct 2026, local time
 
 describe("pickStageTalks", () => {
+  it("lists an event Davide is the MC of, not one he only organises", () => {
+    const picked = pickStageTalks(
+      [
+        { ...talk("mc", "2026-11-01"), mc: true },
+        { ...talk("own", "2026-10-20"), mc: true, organizer: true },
+        talk("audience", "2026-10-15"),
+      ],
+      TODAY,
+      3
+    );
+    expect(picked.map((r) => r.talk.slug)).toEqual(["mc"]);
+  });
+
   const rows = (picked: ReturnType<typeof pickStageTalks>) =>
     picked.map((r) => `${r.talk.slug}:${r.upcoming ? "next" : "past"}`);
 

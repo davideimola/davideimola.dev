@@ -1,7 +1,7 @@
 import { EVENTS, eventAttributes } from "../../lib/analytics";
 import { formatDayMonth } from "../../lib/dates";
 import type { StageRow } from "../../lib/home-cards";
-import { city, eventName } from "../../lib/sharing";
+import { city, eventName, stageTitle } from "../../lib/sharing";
 import { ButtonLink } from "../ui/Button";
 import { HomeBand } from "./HomeBand";
 
@@ -46,10 +46,10 @@ export function StageSection({ quote, stage, spokenAt, talkCount }: StageSection
                   </span>
                 </span>
                 <span
-                  title={talk.session?.title ?? talk.event}
+                  title={stageTitle(talk)}
                   className="font-sans font-semibold text-[17px] leading-[1.3] tracking-[-0.015em] text-fg group-hover:text-accent transition-colors duration-150 line-clamp-2 min-h-[2.6em]"
                 >
-                  {talk.session?.title ?? talk.event}
+                  {stageTitle(talk)}
                 </span>
                 <span className="mt-auto font-mono text-[12px] text-fg-subtle truncate">
                   {eventName(talk.event)} {talk.date.slice(0, 4)} · {city(talk.location)}

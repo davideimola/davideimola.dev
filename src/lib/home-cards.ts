@@ -25,12 +25,20 @@ export interface StageRow {
  * The talks the IN PUBLIC block lists, always `limit` rows when the archive
  * has them, so the block keeps one height whatever the calendar says: the next
  * talks Davide gives first (a session, today included), soonest first; then,
- * to fill the rows, the most recent he gave, newest first. Events with no
- * session of his are never listed.
+ * to fill the rows, the most recent he gave, newest first. Events where he
+ * is not on stage (see isOnStage) are never listed.
  */
+/**
+ * Davide is on its stage: he gives a session there, or he is the MC of an event
+ * someone else organises. MC of his own events is part of organising them.
+ */
+export function isOnStage(talk: Talk): boolean {
+  return !!talk.session || (!!talk.mc && !talk.organizer);
+}
+
 export function pickStageTalks(talks: Talk[], today: Date, limit = 2): StageRow[] {
   const key = todayKey(today);
-  const given = talks.filter((t) => t.session);
+  const given = talks.filter(isOnStage);
   const next = given
     .filter((t) => t.date.slice(0, 10) >= key)
     .sort((a, b) => a.date.localeCompare(b.date))

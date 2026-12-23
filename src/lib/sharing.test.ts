@@ -11,6 +11,7 @@ import {
   sessionDetail,
   sessionsByYear,
   sharingStats,
+  stageTitle,
 } from "./sharing";
 
 const t = (slug: string, date: string, extra: Partial<Talk> = {}): Talk => ({
@@ -168,5 +169,22 @@ describe("hostedBy", () => {
       },
     ] as Talk[];
     expect(hostedBy(talks, "schrodinger-hat").map((t) => t.slug)).toEqual(["osday"]);
+  });
+});
+
+describe("MC of someone else's event", () => {
+  const mc = t("mc", "2027-02-05", { mc: true, event: "AI Playground 2027" });
+  const ownMc = t("own", "2024-03-07", { mc: true, organizer: true });
+
+  it("is on stage, but not a talk and not organised", () => {
+    const talks = [mc, ownMc, t("a", "2024-01-01", { session })];
+    expect(sessionsByYear(talks).map((g) => g.talks.map((x) => x.slug))).toEqual([["mc"], ["a"]]);
+    expect(sharingStats(talks)).toMatchObject({ onStage: 1, organised: 1 });
+  });
+
+  it("is named by the role", () => {
+    expect(stageTitle(mc)).toBe("Master of ceremonies");
+    expect(sessionDetail(mc)).toBe("MC");
+    expect(stageTitle(t("s", "2024-01-01", { session }))).toBe("S");
   });
 });

@@ -1,5 +1,14 @@
 [
   {
+    "slug": "ai-playground-2027",
+    "event": "AI Playground 2027",
+    "type": "Conference",
+    "mc": true,
+    "date": "2027-02-05",
+    "location": "Vicenza, Italy",
+    "tags": ["AI", "Community"]
+  },
+  {
     "slug": "reactjsday-2026",
     "event": "reactjsday 2026",
     "type": "Conference",
