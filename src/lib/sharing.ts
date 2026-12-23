@@ -209,8 +209,8 @@ export function hostSeries(talks: Talk[], host: string): HostSeries | null {
 }
 
 /**
- * Year groups split for "Show earlier years": the current year, the one
- * before and anything ahead stay in view; the rest waits behind the button.
+ * Year groups split for the "Earlier years" row: the current year, the one
+ * before and anything ahead stay in view; the rest waits behind it.
  * Whole years only, so a year is never cut in half.
  */
 export function splitRecentYears(

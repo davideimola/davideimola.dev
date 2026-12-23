@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CopyButton } from "../../../components/ui/CopyButton";
-import { EarlierYears } from "../../../components/ui/EarlierYears";
+import { DisclosureRow } from "../../../components/ui/DisclosureRow";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
 import { Photo } from "../../../components/ui/Photo";
@@ -239,13 +239,12 @@ function OrganisedYears({
   );
 }
 
-// The span a "Show earlier years" button holds, oldest to newest.
-function earlierSpan(groups: YearRows[]) {
-  return {
-    count: groups.reduce((n, g) => n + g.talks.length, 0),
-    from: groups[groups.length - 1]?.year ?? "",
-    to: groups[0]?.year ?? "",
-  };
+// What the "Earlier years" row holds: "8 more, 2023 to 2024".
+function earlierDetail(groups: YearRows[]): string {
+  const count = groups.reduce((n, g) => n + g.talks.length, 0);
+  const newest = groups[0].year;
+  const oldest = groups[groups.length - 1].year;
+  return `${count} more, ${oldest === newest ? oldest : `${oldest} to ${newest}`}`;
 }
 
 function Side({
@@ -365,22 +364,19 @@ export default function SharingPage() {
             <span>Material</span>
           </div>
           <StageYears groups={stage.recent} today={today} />
-          <EarlierYears {...earlierSpan(stage.earlier)}>
-            <StageYears groups={stage.earlier} today={today} />
-          </EarlierYears>
+          {stage.earlier.length > 0 && (
+            <DisclosureRow label="Earlier years" detail={earlierDetail(stage.earlier)}>
+              <StageYears groups={stage.earlier} today={today} />
+            </DisclosureRow>
+          )}
           {chats.length > 0 && (
-            <details className="mt-[22px] group">
-              <summary className="cursor-pointer list-none font-sans font-semibold text-[16px] text-fg self-start">
-                <span className="border-b border-fg pb-0.5 hover:text-accent hover:border-accent">
-                  {chats.length} interviews and streams
-                </span>
-              </summary>
-              <ul className="m-0 mt-4 p-0 list-none flex flex-col">
+            <DisclosureRow label="Interviews and streams" detail={`${chats.length}`}>
+              <ul className="m-0 p-0 list-none flex flex-col">
                 {chats.map((talk) => (
                   <li
                     key={talk.slug}
                     id={talk.slug}
-                    className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-3 border-t border-border"
+                    className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-3 border-b border-border"
                   >
                     <span className="font-sans text-[16px] text-fg">
                       {talk.session?.video ? (
@@ -402,7 +398,7 @@ export default function SharingPage() {
                   </li>
                 ))}
               </ul>
-            </details>
+            </DisclosureRow>
           )}
         </div>
       </section>
@@ -507,9 +503,11 @@ export default function SharingPage() {
             ))}
             <OrganisedYears groups={organised.recent} hostName={hostName} />
           </div>
-          <EarlierYears {...earlierSpan(organised.earlier)}>
-            <OrganisedYears groups={organised.earlier} hostName={hostName} />
-          </EarlierYears>
+          {organised.earlier.length > 0 && (
+            <DisclosureRow label="Earlier years" detail={earlierDetail(organised.earlier)}>
+              <OrganisedYears groups={organised.earlier} hostName={hostName} />
+            </DisclosureRow>
+          )}
         </div>
       </section>
 
