@@ -25,7 +25,7 @@ A paid engagement taken on alongside an Employment, scoped to a project rather t
 _Avoid_: consulting, contract work, side gig, moonlighting
 
 **Volunteering**:
-Unpaid work for a community or non-profit. Sits outside the paid history and is never counted as Employment, however substantial it is. The Community section of `/about` is the narrative Register of the same entries.
+Unpaid work for a community or non-profit. Sits outside the paid history and is never counted as Employment, however substantial it is. On `/about` the same work is told inside the Phases, in the narrative Register.
 _Avoid_: community work, activism
 
 **Trajectory**:
