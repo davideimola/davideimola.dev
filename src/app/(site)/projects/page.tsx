@@ -62,7 +62,7 @@ function ProjectRow({ project, last }: { project: Project; last: boolean }) {
           ? { href }
           : { href, target: "_blank", rel: "noopener noreferrer" }
         : {})}
-      className={`group grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)_auto] gap-x-8 gap-y-1.5 py-[22px] border-t border-border items-baseline no-underline ${
+      className={`group grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-x-8 gap-y-1.5 py-[22px] border-t border-border items-baseline no-underline ${
         last ? "border-b" : ""
       }`}
     >
@@ -76,7 +76,6 @@ function ProjectRow({ project, last }: { project: Project; last: boolean }) {
       <span className="font-sans text-[16px] md:text-[17px] leading-[1.55] text-fg-body">
         {project.description}
       </span>
-      {project.note && <span className="font-mono text-[13px] text-fg-subtle">{project.note}</span>}
     </Row>
   );
 }

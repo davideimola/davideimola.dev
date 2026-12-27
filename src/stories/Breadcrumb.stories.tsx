@@ -23,7 +23,7 @@ export const DeepPath: Story = {
   args: {
     items: [
       { label: "Projects", href: "/projects" },
-      { label: "Talks", href: "/sharing" },
+      { label: "Talks & events", href: "/sharing" },
       { label: "Events" },
     ],
   },

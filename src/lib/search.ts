@@ -50,7 +50,7 @@ const STATIC_PAGES: SearchItem[] = [
   {
     id: "page-sharing",
     type: "page",
-    title: "Talks",
+    title: "Talks & events",
     description: "Talks, workshops, and events on AI, security, Go, and open source.",
     href: "/sharing",
   },

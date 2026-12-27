@@ -95,8 +95,6 @@ export interface Project {
   group?: "open" | "work" | "personal" | "community";
   /** The one project /projects leads with, and the home BUILDING card prefers. */
   flagship?: boolean;
-  /** The short mono label at the end of a /projects row ("live", "co-founder"). */
-  note?: string;
   /** The project this one belongs to: Open Source Day is Schrodinger Hat's. */
   partOf?: string;
   /** Three short facts the home BUILDING block lists under the flagship. */

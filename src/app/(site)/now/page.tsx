@@ -183,7 +183,7 @@ export default function NowPage() {
           <p className="m-0 font-sans text-[17px] leading-[1.6] text-fg-body">
             Schrodinger Hat closes at the end of 2026, and Open Source Day with it: the 2026 edition
             in Florence was the last one. There will be no 2027. What the community did from 2022 on
-            stays on the Talks page.
+            stays on the Talks &amp; events page.
           </p>
           <Link
             href="/sharing#organising"

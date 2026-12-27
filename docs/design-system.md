@@ -52,7 +52,7 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 - **DisclosureRow** (`ui/DisclosureRow.tsx`): a row of a ruled list that holds more rows, full width on the same hairline, with a plus that turns into a minus. The label is a noun and the detail says how much is inside ("Earlier years", "8 more, 2023 to 2024"). It stays when open, so it also closes. Underlined text is for links that go somewhere, never for a disclosure in a list.
 - **SectionHeader** — tape plus an optional mono "see all" link.
 - **PageHero** — tape `label`, h1, lead. Every page uses it.
-- **NavBar** — sticky, S mark plus bold wordmark, four sans links (Writing, Built, Talks, About), current page in ink with a 2px underline, search, theme toggle, mobile menu behind a 44px ink-framed button.
+- **NavBar** — sticky, S mark plus bold wordmark, four sans links (Writing, Built, Talks & events, About), current page in ink with a 2px underline, search, theme toggle, mobile menu behind a 44px ink-framed button.
 - **Footer** — ink hairline, S mark with name and place, the personal pages (Now, Uses, Skills, CV, Contact) and the profiles in mono, a quieter row of site links. No newsletter form.
 - **PostCover** — a post's cover at 16:9 in a hairline frame, unfiltered; SVG covers skip the optimiser.
 - **SubscribeForm** — `full` (the /newsletter hero), `inline` (joined field and button), `compact` (stacked). Its success state is a `Card` with an "Almost there" tape.

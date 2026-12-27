@@ -6,11 +6,11 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/blog/some-post" }));
 import { isActiveLink, isHome, NAV_LINKS, NavBar } from "./NavBar";
 
 describe("NAV_LINKS", () => {
-  it("carries Writing, Built, Talks and About, in that order", () => {
+  it("carries Writing, Built, Talks & events and About, in that order", () => {
     expect(NAV_LINKS.map((l) => [l.label, l.href])).toEqual([
       ["Writing", "/blog"],
       ["Built", "/projects"],
-      ["Talks", "/sharing"],
+      ["Talks & events", "/sharing"],
       ["About", "/about"],
     ]);
   });

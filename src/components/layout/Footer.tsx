@@ -5,7 +5,7 @@ import { SOCIAL_PROFILES } from "../../lib/social";
 import { Mark } from "../ui/BrandMark";
 
 // The personal pages and the profiles sit here rather than in the NavBar,
-// which carries only Writing, Built, Talks and About.
+// which carries only Writing, Built, Talks & events and About.
 export const FOOTER_PAGES = [
   { label: "Now", href: "/now" },
   { label: "Uses", href: "/uses" },
