@@ -270,6 +270,22 @@
           "body": "Model hosting, MLOps, vLLM on Kubernetes. Understanding the infrastructure layer, not just calling the APIs."
         }
       ]
+    },
+    {
+      "slug": "closer-to-home",
+      "title": "Closer to home",
+      "covers": [
+        {
+          "engagement": "schrodinger-hat"
+        }
+      ],
+      "prose": "In 2026 we decided to close Schrodinger Hat. It taught me that when the conditions that made something work are gone, there is no point in digging in: the energy is better spent somewhere else. For me that somewhere is close to home. I live in Verona, and I care a lot about its tech scene, which has been going quiet: conferences are leaving, and the communities that stay are hard to see. It needs a push, and now that AI answers the technical questions, I think meeting other people matters more than ever. So with a few others I started Verona Devs, a community for the developers of the city, and I built Tech in Veneto, a site that collects the tech events of the region from the communities' own calendars. Neither is Schrodinger Hat under another name. They are smaller, and they are about what happens around me.",
+      "opened": [
+        {
+          "name": "Something bigger in Verona",
+          "body": "Meetups first, to find the people who want to build it with me. Then, one day, an event the size of Open Source Day in my own city."
+        }
+      ]
     }
   ]
 }
