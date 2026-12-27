@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const SUGGESTIONS = [
   { label: "Writing", href: "/blog" },
   { label: "About", href: "/about" },
-  { label: "Talks", href: "/sharing" },
+  { label: "Talks & events", href: "/sharing" },
   { label: "Now", href: "/now" },
 ];
 

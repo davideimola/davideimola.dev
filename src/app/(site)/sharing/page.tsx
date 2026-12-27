@@ -31,15 +31,20 @@ import { feedbackHost, isFeedbackOpen } from "../../../lib/talk-feedback";
 const DESCRIPTION = "Talks, workshops, and events on AI, security, Go, and open source.";
 
 export const metadata: Metadata = {
-  title: "Talks",
+  title: "Talks & events",
   description: DESCRIPTION,
   openGraph: {
-    title: "Talks · Davide Imola",
+    title: "Talks & events · Davide Imola",
     description: DESCRIPTION,
     url: "https://davideimola.dev/sharing",
     images: [
       {
-        url: ogImageUrl({ title: "Talks", category: "talks", path: "/sharing", lead: DESCRIPTION }),
+        url: ogImageUrl({
+          title: "Talks & events",
+          category: "talks",
+          path: "/sharing",
+          lead: DESCRIPTION,
+        }),
         ...OG_SIZE,
       },
     ],
@@ -282,7 +287,7 @@ export default function SharingPage() {
   const talksSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Talks · Davide Imola",
+    name: "Talks & events · Davide Imola",
     itemListElement: allTalks.map((talk, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -328,7 +333,7 @@ export default function SharingPage() {
       <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-10 lg:gap-[72px] items-end">
         <div className="flex flex-col gap-6">
           <Tape tilt={0} size="lg">
-            Talks
+            Talks &amp; events
           </Tape>
           <h1 className="m-0 font-sans font-bold text-fg text-[42px] sm:text-[56px] lg:text-[72px] leading-[1] tracking-[-0.045em]">
             What I learn, I say <Marker>out loud</Marker>.
