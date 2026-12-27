@@ -78,8 +78,13 @@ export interface Host {
   /** One sentence on what it is or was: every community has one, for the legend. */
   lead?: string;
   link?: { label: string; href: string };
-  /** What comes next before it has a date; once dated it is a talk instead. */
-  upcoming?: { title: string; city: string };
+  /** Where a local community meets: the red city on the /sharing map while it is active. */
+  city?: string;
+  /**
+   * What comes next before it has a date, with its month (YYYY-MM) once that
+   * is public; once dated it is a talk instead.
+   */
+  upcoming?: { title: string; city: string; month?: string };
 }
 
 export interface Project {

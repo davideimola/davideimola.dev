@@ -7,7 +7,8 @@
     "from": 2026,
     "lead": "A community for the developers of Verona, on Telegram: one place to meet the people who build software in the city.",
     "link": { "label": "Join on Telegram", "href": "https://t.me/verona_devs" },
-    "upcoming": { "title": "First meetup in the works", "city": "Verona" }
+    "city": "Verona",
+    "upcoming": { "title": "First meetup", "city": "Verona", "month": "2027-02" }
   },
   {
     "slug": "schrodinger-hat",
