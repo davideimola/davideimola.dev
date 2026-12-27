@@ -7,8 +7,7 @@
     "featured": false,
     "tags": ["Community", "Open Source"],
     "description": "The non-profit open source association I co-founded and ran from 2022 to 2026. 100+ speakers hosted, and Open Source Day: five editions, ~400 attendees in 2026.",
-    "group": "community",
-    "note": "co-founder"
+    "group": "community"
   },
   {
     "slug": "os-day",
@@ -19,8 +18,7 @@
     "tags": ["Conference", "Open Source"],
     "description": "The open source conference Schrodinger Hat ran in Florence every spring from 2023 to 2026. A full day of talks, workshops and community.",
     "group": "community",
-    "partOf": "schrodinger-hat",
-    "note": "co-organiser"
+    "partOf": "schrodinger-hat"
   },
   {
     "slug": "argus",
@@ -61,7 +59,6 @@
     "period": "2026–present",
     "featured": false,
     "group": "open",
-    "note": "live",
     "tags": ["Community", "Next.js"],
     "description": "The tech events of Veneto in one place, starting from Verona: meetups, talks, maker evenings and hackathons, collected from the communities' public calendars. Filter by city, subscribe to a calendar, propose an event."
   },
@@ -73,7 +70,6 @@
     "period": "2026–present",
     "featured": false,
     "group": "personal",
-    "note": "live",
     "tags": ["Next.js", "PostgreSQL", "MCP"],
     "description": "A single-owner library of what I have read, what I thought of it and what comes next, readable by Claude and ChatGPT over MCP. It also feeds the reading strip on my /now page."
   },
@@ -85,7 +81,6 @@
     "period": "2026–present",
     "featured": false,
     "group": "personal",
-    "note": "in progress",
     "tags": ["Next.js", "PostgreSQL", "MCP"],
     "description": "The same idea for wine and spirits: what I tasted, what is in the house and what is worth trying, for a sommelier that reads it over MCP."
   },
@@ -96,7 +91,6 @@
     "period": "2026–present",
     "featured": false,
     "group": "personal",
-    "note": "in progress",
     "tags": ["Next.js", "PostgreSQL"],
     "description": "A tracker for my Pokémon card collection: where it stands, which cards I want and which I don't, and what is still missing to complete the Pokédex."
   }
