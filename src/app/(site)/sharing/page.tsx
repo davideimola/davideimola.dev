@@ -3,12 +3,14 @@ import { CopyButton } from "../../../components/ui/CopyButton";
 import { DisclosureRow } from "../../../components/ui/DisclosureRow";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
+import { OrganisedMap } from "../../../components/ui/OrganisedMap";
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import { getAllHosts, getAllTalks, type Talk } from "../../../lib/content";
 import { formatDayMonth, formatMonthYear } from "../../../lib/dates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
+import { mapCities } from "../../../lib/organised-map";
 import {
   city,
   eventName,
@@ -420,7 +422,9 @@ export default function SharingPage() {
           I don't only talk: I help run the rooms where others can too.
         </Side>
         <div className="flex flex-col min-w-0">
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_260px] gap-8 md:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+            {/* The one visual of the section: where, and in red where now. */}
+            <OrganisedMap cities={mapCities(allTalks, hosts)} className="w-full max-w-[440px]" />
             <ul className="m-0 p-0 list-none flex flex-col">
               {legend.map((host) => {
                 const series = hostSeries(allTalks, host.slug);
@@ -460,19 +464,6 @@ export default function SharingPage() {
                 );
               })}
             </ul>
-            {/* The one visual of the section, labelled on its edge. */}
-            <figure className="m-0 relative">
-              <div className="relative w-full aspect-[3/2]">
-                <Photo
-                  src="/images/osday-audience.webp"
-                  alt="The Open Source Day audience in Florence"
-                  sizes="(min-width: 768px) 260px, 100vw"
-                />
-              </div>
-              <Tape tilt={1} size="sm" className="absolute -top-2.5 left-3">
-                Open Source Day
-              </Tape>
-            </figure>
           </div>
 
           <div
@@ -491,7 +482,9 @@ export default function SharingPage() {
                 className={`${ORGANISED_COLS} py-2.5 border-b border-border items-baseline`}
               >
                 <span className="font-mono text-[13px] text-fg">next</span>
-                <span className="hidden md:block" />
+                <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
+                  {host.upcoming?.month && formatMonthYear(host.upcoming.month)}
+                </span>
                 <span className="font-sans font-semibold text-[16px] leading-[1.35] text-fg">
                   {host.upcoming?.title}
                 </span>
@@ -502,6 +495,7 @@ export default function SharingPage() {
                   {host.name}
                 </span>
                 <span className="md:hidden col-start-2 font-sans text-[14px] text-fg-subtle">
+                  {host.upcoming?.month && `${formatMonthYear(host.upcoming.month)} · `}
                   {host.upcoming?.city} · {host.name}
                 </span>
               </div>
