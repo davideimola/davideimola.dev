@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CopyButton } from "../../../components/ui/CopyButton";
 import { DisclosureRow } from "../../../components/ui/DisclosureRow";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
 import { Photo } from "../../../components/ui/Photo";
+import { PrototypeSwitcher } from "../../../components/ui/PrototypeSwitcher";
 import { Tape } from "../../../components/ui/Tape";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import { getAllHosts, getAllTalks, type Talk } from "../../../lib/content";
@@ -27,6 +29,7 @@ import {
 } from "../../../lib/sharing";
 import { talkSkillsLinks } from "../../../lib/skills";
 import { feedbackHost, isFeedbackOpen } from "../../../lib/talk-feedback";
+import { PrototypeMap, VARIANTS } from "./prototype-map";
 
 const DESCRIPTION = "Talks, workshops, and events on AI, security, Go, and open source.";
 
@@ -271,7 +274,12 @@ function Side({
   );
 }
 
-export default function SharingPage() {
+export default async function SharingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ variant?: string }>;
+}) {
+  const { variant = "today" } = await searchParams;
   const allTalks = getAllTalks();
   const today = new Date();
   const stats = sharingStats(allTalks);
@@ -326,9 +334,51 @@ export default function SharingPage() {
     { label: "since", value: stats.since ?? "" },
   ];
 
+  const hostLegend = (
+    <ul className="m-0 p-0 list-none flex flex-col">
+      {legend.map((host) => {
+        const series = hostSeries(allTalks, host.slug);
+        return (
+          <li
+            key={host.slug}
+            className="flex flex-col gap-1.5 py-4 first:pt-0 border-b border-border"
+          >
+            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <span className="font-sans font-bold text-[20px] md:text-[22px] tracking-[-0.025em] text-fg">
+                {host.name}
+              </span>
+              <span className="font-mono text-[13px] text-fg-subtle">{hostLifecycle(host)}</span>
+            </span>
+            <span className="font-sans text-[15px] md:text-[16px] leading-[1.55] text-fg-muted">
+              {host.lead}
+              {series && (
+                <>
+                  {" "}
+                  <span className="text-fg">{series.name}</span>, its yearly conference in{" "}
+                  {series.city}: {series.editions} editions, {series.first} to {series.last}.
+                </>
+              )}
+              {host.link && (
+                <>
+                  {" "}
+                  <a href={host.link.href} className={inlineLink}>
+                    {host.link.label}
+                  </a>
+                </>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-10 md:pt-16">
       <JsonLd data={talksSchema} />
+      <Suspense>
+        <PrototypeSwitcher variants={VARIANTS} />
+      </Suspense>
 
       <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-10 lg:gap-[72px] items-end">
         <div className="flex flex-col gap-6">
@@ -420,60 +470,26 @@ export default function SharingPage() {
           I don't only talk: I help run the rooms where others can too.
         </Side>
         <div className="flex flex-col min-w-0">
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_260px] gap-8 md:gap-10 items-start">
-            <ul className="m-0 p-0 list-none flex flex-col">
-              {legend.map((host) => {
-                const series = hostSeries(allTalks, host.slug);
-                return (
-                  <li
-                    key={host.slug}
-                    className="flex flex-col gap-1.5 py-4 first:pt-0 border-b border-border"
-                  >
-                    <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                      <span className="font-sans font-bold text-[20px] md:text-[22px] tracking-[-0.025em] text-fg">
-                        {host.name}
-                      </span>
-                      <span className="font-mono text-[13px] text-fg-subtle">
-                        {hostLifecycle(host)}
-                      </span>
-                    </span>
-                    <span className="font-sans text-[15px] md:text-[16px] leading-[1.55] text-fg-muted">
-                      {host.lead}
-                      {series && (
-                        <>
-                          {" "}
-                          <span className="text-fg">{series.name}</span>, its yearly conference in{" "}
-                          {series.city}: {series.editions} editions, {series.first} to {series.last}
-                          .
-                        </>
-                      )}
-                      {host.link && (
-                        <>
-                          {" "}
-                          <a href={host.link.href} className={inlineLink}>
-                            {host.link.label}
-                          </a>
-                        </>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            {/* The one visual of the section, labelled on its edge. */}
-            <figure className="m-0 relative">
-              <div className="relative w-full aspect-[3/2]">
-                <Photo
-                  src="/images/osday-audience.webp"
-                  alt="The Open Source Day audience in Florence"
-                  sizes="(min-width: 768px) 260px, 100vw"
-                />
-              </div>
-              <Tape tilt={1} size="sm" className="absolute -top-2.5 left-3">
-                Open Source Day
-              </Tape>
-            </figure>
-          </div>
+          {variant === "today" ? (
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_260px] gap-8 md:gap-10 items-start">
+              {hostLegend}
+              {/* The one visual of the section, labelled on its edge. */}
+              <figure className="m-0 relative">
+                <div className="relative w-full aspect-[3/2]">
+                  <Photo
+                    src="/images/osday-audience.webp"
+                    alt="The Open Source Day audience in Florence"
+                    sizes="(min-width: 768px) 260px, 100vw"
+                  />
+                </div>
+                <Tape tilt={1} size="sm" className="absolute -top-2.5 left-3">
+                  Open Source Day
+                </Tape>
+              </figure>
+            </div>
+          ) : (
+            <PrototypeMap key={variant} variant={variant} talks={allTalks} legend={hostLegend} />
+          )}
 
           <div
             className={`hidden md:grid ${ORGANISED_COLS} mt-10 pb-2.5 border-b border-rule font-mono text-[13px] text-fg-subtle`}
