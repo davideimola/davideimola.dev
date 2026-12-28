@@ -12,6 +12,7 @@ import {
 } from "@davideimola/brand/objects";
 import * as THREE from "three";
 import { box, frame, plate, poly, put, ROUND, rod, stage } from "./shapes";
+import { THINGS, type ThingName } from "./things";
 
 type Build = (pen: Pen, g: THREE.Group) => void;
 
@@ -296,10 +297,14 @@ export const PROJECT_THINGS: Record<string, { build: Build; yaw: number; tilt?: 
 /** The box a project's drawing is drawn in, its foot near the bottom. */
 export const PROJECT_BOX = 116;
 
-export function drawProject(slug: string): Drawing | null {
-  const thing = PROJECT_THINGS[slug];
-  if (!thing) return null;
-  const { scene, turn } = stage(thing.tilt ?? 0.2, thing.yaw);
-  thing.build(createSvgPen(), turn);
+function draw({ build, yaw, tilt = 0.2 }: { build: Build; yaw: number; tilt?: number }) {
+  const { scene, turn } = stage(tilt, yaw);
+  build(createSvgPen(), turn);
   return drawSvg(scene, { x: PROJECT_BOX / 2, y: PROJECT_BOX - 14 });
 }
+
+export const drawProject = (slug: string): Drawing | null =>
+  PROJECT_THINGS[slug] ? draw(PROJECT_THINGS[slug]) : null;
+
+/** One of the things on the /about shelves, by itself in the same box. */
+export const drawThing = (name: ThingName): Drawing => draw(THINGS[name]);
