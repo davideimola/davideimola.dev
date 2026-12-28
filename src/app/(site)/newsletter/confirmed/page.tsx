@@ -16,7 +16,7 @@ export default function NewsletterConfirmedPage() {
   return (
     <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-12 md:pt-16 pb-20">
       <DrawnThing
-        drawing={drawLetter(true)}
+        drawing={drawLetter("red")}
         size={LETTER}
         className="w-[200px] sm:w-[240px] h-auto mb-8"
       />

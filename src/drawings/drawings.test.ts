@@ -89,11 +89,11 @@ describe("the room on /sharing", () => {
     });
 });
 
-describe("the letter on /newsletter", () => {
-  for (const sealed of [false, true])
-    it(`${sealed ? "sealed" : "open"}: stays in its box, red only on the seal`, () => {
+describe("the letter", () => {
+  for (const sealed of [undefined, "ink", "red"] as const)
+    it(`${sealed ?? "not"} sealed: stays in its box, red only on the seal`, () => {
       const { strokes, fills } = drawLetter(sealed);
-      expect([...strokes, ...fills].some((l) => l.tone === "red")).toBe(sealed);
+      expect([...strokes, ...fills].some((l) => l.tone === "red")).toBe(sealed === "red");
       const at = strokes.flatMap((l) => xs(l.d));
       const [x, y] = [at.map((p) => p[0]), at.map((p) => p[1])];
       expect(Math.min(...x, ...y)).toBeGreaterThanOrEqual(0);

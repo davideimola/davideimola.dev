@@ -1,15 +1,17 @@
 "use client";
 
+import type { Drawing } from "@davideimola/brand/objects";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useActionState, useEffect, useRef } from "react";
-import { Card } from "../../../components/ui/Card";
 import { useResolvedTheme } from "../../../components/ui/ThemeToggle";
 import { EVENTS, trackEvent } from "../../../lib/analytics";
 import { sendContactEmail } from "../../actions/contact";
+import { MessageSent } from "./MessageSent";
 
 const initialState = { status: "idle" as const };
 
-export function ContactForm() {
+/** `envelope` is drawn on the server, so three.js stays out of the browser. */
+export function ContactForm({ envelope }: { envelope: Drawing }) {
   const [state, action, pending] = useActionState(sendContactEmail, initialState);
   const loadTimeRef = useRef<HTMLInputElement>(null);
   const theme = useResolvedTheme();
@@ -26,22 +28,7 @@ export function ContactForm() {
   }, [state]);
 
   if (state.status === "success") {
-    return (
-      <Card tape="Message sent" hoverable={false} className="max-w-[640px]">
-        <div className="flex flex-col gap-3" role="status">
-          <p className="m-0 font-sans text-[17px] text-fg-body">
-            Thanks. I'll get back to you as soon as I can.
-          </p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="self-start font-mono text-[13px] text-fg border-b border-fg hover:text-accent hover:border-accent cursor-pointer"
-          >
-            Send another
-          </button>
-        </div>
-      </Card>
-    );
+    return <MessageSent envelope={envelope} />;
   }
 
   const label = "font-sans font-semibold text-[15px] text-fg";
@@ -135,9 +122,17 @@ export function ContactForm() {
         >
           {pending ? "Sending..." : "Send message"}
         </button>
-        <span className="font-sans text-[14px] text-fg-subtle">
+        <p className="m-0 font-sans text-[14px] leading-[1.5] text-fg-subtle">
+          I use this only to answer you:{" "}
+          <a
+            href="/privacy"
+            className="text-fg border-b border-fg no-underline hover:text-accent hover:border-accent"
+          >
+            privacy
+          </a>
+          .<br />
           Protected by Cloudflare Turnstile.
-        </span>
+        </p>
       </div>
     </form>
   );

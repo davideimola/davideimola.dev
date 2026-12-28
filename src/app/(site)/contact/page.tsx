@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "../../../components/ui/Button";
+import { CopyIconButton } from "../../../components/ui/CopyIconButton";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape } from "../../../components/ui/Tape";
+import { drawLetter } from "../../../drawings/letter";
 import { getIdentity } from "../../../lib/cv";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 import { CAL_COM_URL, SOCIAL_PROFILES } from "../../../lib/social";
@@ -45,21 +47,24 @@ export default function ContactPage() {
             Say <Marker>hello</Marker>.
           </h1>
           <p className="m-0 font-sans text-[18px] sm:text-[21px] leading-[1.55] text-fg-muted max-w-[600px]">
-            Open to talks, workshops, collaborations and interesting conversations. Fill in the form
-            or reach out directly.
+            A talk, a workshop, something you are building, or a post of mine you disagree with. I
+            read everything myself.
           </p>
-          <ContactForm />
+          <ContactForm envelope={drawLetter("ink")} />
         </div>
 
         <aside className="flex flex-col gap-9 lg:pt-[52px]">
           <div className="flex flex-col gap-2.5">
             <span className="font-mono text-[13px] text-fg-subtle">Or write directly</span>
-            <a
-              href={`mailto:${email}`}
-              className="font-sans font-bold text-[22px] md:text-[24px] tracking-[-0.02em] text-fg no-underline hover:text-accent break-all"
-            >
-              {email}
-            </a>
+            <div className="flex items-center gap-1">
+              <a
+                href={`mailto:${email}`}
+                className="font-sans font-bold text-[22px] md:text-[24px] tracking-[-0.02em] text-fg no-underline hover:text-accent break-all"
+              >
+                {email}
+              </a>
+              <CopyIconButton value={email} label="Copy the email address" />
+            </div>
           </div>
           <div className="flex flex-col gap-2.5 border-t border-border pt-6">
             <span className="font-mono text-[13px] text-fg-subtle">Rather talk?</span>
