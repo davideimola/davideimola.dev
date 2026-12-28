@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ArgusEyes } from "../../../components/ui/ArgusEyes";
 import { ButtonLink } from "../../../components/ui/Button";
+import { Command } from "../../../components/ui/Command";
 import { DrawnCover } from "../../../components/ui/DrawnCover";
 import { DrawnThing } from "../../../components/ui/DrawnThing";
 import { Marker } from "../../../components/ui/Marker";
@@ -182,14 +183,7 @@ export default function ProjectsPage() {
                 </ArgusEyes>
               </a>
             )}
-            {flagship.quickstart && (
-              <pre className="m-0 bg-surface border border-border px-5 py-[18px] font-mono text-[14px] leading-[1.6] text-fg whitespace-pre-wrap break-words">
-                <span className="text-fg-subtle select-none" aria-hidden="true">
-                  ${" "}
-                </span>
-                {flagship.quickstart}
-              </pre>
-            )}
+            {flagship.quickstart && <Command>{flagship.quickstart}</Command>}
             <span className="font-mono text-[13px] text-fg-subtle">
               {flagship.tags.join(" · ")}
             </span>

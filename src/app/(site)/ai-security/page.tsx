@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NewsletterSection } from "../../../components/sections/NewsletterSection";
 import { ButtonLink } from "../../../components/ui/Button";
+import { Command } from "../../../components/ui/Command";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape } from "../../../components/ui/Tape";
@@ -117,14 +118,7 @@ function Tools({ hub }: { hub: AiSecurityHub }) {
           <p className="m-0 font-sans text-[16px] leading-[1.55] text-fg-body">
             {flagship.description}
           </p>
-          {flagship.quickstart && (
-            <pre className="m-0 bg-bg border border-border px-4 py-3 font-mono text-[13px] leading-[1.6] text-fg whitespace-pre-wrap break-words">
-              <span className="text-fg-subtle select-none" aria-hidden="true">
-                ${" "}
-              </span>
-              {flagship.quickstart}
-            </pre>
-          )}
+          {flagship.quickstart && <Command field="bg">{flagship.quickstart}</Command>}
           <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3">
             {(flagship.github ?? flagship.url) && (
               <ButtonLink variant="primary" href={flagship.github ?? flagship.url}>
@@ -146,14 +140,7 @@ function Tools({ hub }: { hub: AiSecurityHub }) {
           </span>
           <h3 className="m-0 font-sans font-bold text-[24px] text-fg">{skills.title} skills</h3>
           <p className="m-0 font-sans text-[16px] leading-[1.55] text-fg-body">{skills.intro}</p>
-          {skills.install && (
-            <pre className="m-0 bg-bg border border-border px-4 py-3 font-mono text-[13px] leading-[1.6] text-fg whitespace-pre-wrap break-words">
-              <span className="text-fg-subtle select-none" aria-hidden="true">
-                ${" "}
-              </span>
-              {skills.install}
-            </pre>
-          )}
+          {skills.install && <Command field="bg">{skills.install}</Command>}
           <div className="mt-auto">
             <ButtonLink variant="link" href={`/skills#${collectionAnchor(skills.repo)}`}>
               See the skills

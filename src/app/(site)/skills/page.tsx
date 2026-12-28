@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Command } from "../../../components/ui/Command";
+import { DrawnThing } from "../../../components/ui/DrawnThing";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape, type TapeTilt } from "../../../components/ui/Tape";
+import { drawFolder, FOLDER } from "../../../drawings/folder";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 import type { SkillCollection } from "../../../lib/skills";
 import { collectionAnchor, getSkillCollections, skillSummary, skillUrl } from "../../../lib/skills";
@@ -72,14 +75,7 @@ function Collection({ collection, tilt }: { collection: SkillCollection; tilt: T
           </span>
         </div>
 
-        {collection.install && (
-          <pre className="m-0 bg-surface border border-border px-5 py-[18px] font-mono text-[14px] leading-[1.6] text-fg whitespace-pre-wrap break-words">
-            <span className="text-fg-subtle select-none" aria-hidden="true">
-              ${" "}
-            </span>
-            {collection.install}
-          </pre>
-        )}
+        {collection.install && <Command>{collection.install}</Command>}
 
         <ul className="m-0 p-0 list-none">
           {skills.map((skill, i) => (
@@ -113,23 +109,30 @@ export default async function SkillsPage() {
 
   return (
     <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-10 md:pt-16">
-      <header className="flex flex-col gap-6 max-w-[900px]">
-        <Tape tilt={0} size="lg">
-          Skills
-        </Tape>
-        <h1 className="m-0 font-sans font-bold text-fg text-[42px] sm:text-[56px] lg:text-[72px] leading-[1] tracking-[-0.045em]">
-          What I teach my <Marker>agents</Marker> to do.
-        </h1>
-        <p className="m-0 font-sans text-[18px] md:text-[21px] leading-[1.55] text-fg-body max-w-[720px]">
-          Agent Skills are folders with a SKILL.md that Claude Code, Codex, Cursor, Copilot or
-          Gemini CLI pick up when the task fits. You do not call them by name: you ask in plain
-          words. Some of mine are meant to be installed, others only to be read.
-        </p>
-        {stale && (
-          <span className="font-mono text-[13px] text-fg-subtle">
-            GitHub could not be read just now, so this is the last snapshot.
-          </span>
-        )}
+      <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-10 lg:gap-16 lg:items-center">
+        <div className="flex flex-col gap-6">
+          <Tape tilt={0} size="lg">
+            Skills
+          </Tape>
+          <h1 className="m-0 font-sans font-bold text-fg text-[42px] sm:text-[56px] lg:text-[72px] leading-[1] tracking-[-0.045em]">
+            What I teach my <Marker>agents</Marker> to do.
+          </h1>
+          <p className="m-0 font-sans text-[18px] md:text-[21px] leading-[1.55] text-fg-body max-w-[720px]">
+            Agent Skills are folders with a SKILL.md that Claude Code, Codex, Cursor, Copilot or
+            Gemini CLI pick up when the task fits. You do not call them by name: you ask in plain
+            words. Some of mine are meant to be installed, others only to be read.
+          </p>
+          {stale && (
+            <span className="font-mono text-[13px] text-fg-subtle">
+              GitHub could not be read just now, so this is the last snapshot.
+            </span>
+          )}
+        </div>
+        <DrawnThing
+          drawing={drawFolder()}
+          size={FOLDER}
+          className="w-full max-w-[260px] lg:max-w-none h-auto"
+        />
       </header>
 
       {collections.map((collection, i) => (
