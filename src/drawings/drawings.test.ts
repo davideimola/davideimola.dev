@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { getAllProjects } from "../lib/content";
 import { coverSvg } from "./cover-svg";
 import { COVERS } from "./covers";
+import { drawFolder, FOLDER } from "./folder";
 import { drawLetter, LETTER } from "./letter";
 import { drawProject, PROJECT_BOX } from "./project-things";
 import { drawRoom, ROOM, seats } from "./room";
@@ -98,4 +99,13 @@ describe("the letter on /newsletter", () => {
       expect(Math.max(...x)).toBeLessThanOrEqual(LETTER.width);
       expect(Math.max(...y)).toBeLessThanOrEqual(LETTER.height);
     });
+});
+
+it("the folder on /skills stays in its box, in ink", () => {
+  const { strokes, fills } = drawFolder();
+  expect([...strokes, ...fills].some((l) => l.tone === "red")).toBe(false);
+  const at = strokes.flatMap((l) => xs(l.d));
+  expect(Math.min(...at.flat())).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...at.map((p) => p[0]))).toBeLessThanOrEqual(FOLDER.width);
+  expect(Math.max(...at.map((p) => p[1]))).toBeLessThanOrEqual(FOLDER.height);
 });
