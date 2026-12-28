@@ -72,7 +72,7 @@ export function ObjectShelf({ items }: { items: ShelfItem[] }) {
   const grab = useRef<{ i: number; x: number; y: number; moved: number } | null>(null);
 
   return (
-    <div className="flex flex-col gap-3 w-full max-w-[520px]">
+    <div className="flex flex-col gap-3 w-full max-w-[400px]">
       <div
         ref={host}
         className="relative w-full"

@@ -58,16 +58,16 @@ const HOBBIES: Thing[] = [
     text: "Long cooks, sous vide, underrated cuts. Favourite: skirt steak.",
   },
   {
+    thing: "wine",
+    label: "Wine",
+    title: "Wine and spirits",
+    text: "I built an app to remember what I opened and what I thought of it.",
+  },
+  {
     thing: "controller",
     label: "Games",
     title: "Video games",
     text: "RPGs and action-adventure. Clair Obscur, Baldur's Gate 3, Zelda.",
-  },
-  {
-    thing: "cards",
-    label: "Cards",
-    title: "Pokémon cards",
-    text: "Building the Pokédex in rare and full-art variants.",
   },
   {
     thing: "d20",
@@ -76,10 +76,28 @@ const HOBBIES: Thing[] = [
     text: "Board game collector, playing a campaign, writing one to DM.",
   },
   {
-    thing: "belt",
-    label: "JuJutsu",
-    title: "JuJutsu",
-    text: "Hontai Yōshin-ryū. Yellow belt; orange is next.",
+    thing: "cards",
+    label: "Cards",
+    title: "Pokémon cards",
+    text: "Building the Pokédex in rare and full-art variants.",
+  },
+  {
+    thing: "comic",
+    label: "Comics & Manga",
+    title: "Comics and manga",
+    text: "Daredevil and Batman, Slam Dunk and One-Punch Man.",
+  },
+  {
+    thing: "clapper",
+    label: "Movies",
+    title: "Movies",
+    text: "Fantasy and action. Lord of the Rings is untouchable.",
+  },
+  {
+    thing: "television",
+    label: "TV Series",
+    title: "TV series",
+    text: "Fantasy and action here too, one more episode at a time.",
   },
   {
     thing: "headphones",
@@ -94,10 +112,10 @@ const HOBBIES: Thing[] = [
     text: "I travel to learn. Japan was a dream; Asia draws me most.",
   },
   {
-    thing: "clapper",
-    label: "Film",
-    title: "Film and series",
-    text: "Fantasy and action. Lord of the Rings is untouchable.",
+    thing: "belt",
+    label: "JuJutsu",
+    title: "JuJutsu",
+    text: "Hontai Yōshin-ryū. Yellow belt; orange is next.",
   },
 ];
 
@@ -306,7 +324,7 @@ export default function AboutPage() {
     <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-10 md:pt-12">
       <JsonLd data={PERSON_SCHEMA} />
 
-      <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_480px] gap-10 lg:gap-14 items-center">
+      <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-10 lg:gap-14 items-center">
         <div className="flex flex-col gap-6">
           <Tape tilt={0}>About</Tape>
           <h1 className="m-0 font-sans font-bold text-fg text-[42px] sm:text-[56px] lg:text-[64px] leading-[0.98] tracking-[-0.045em]">
@@ -367,7 +385,7 @@ export default function AboutPage() {
         </section>
       )}
 
-      <section className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_480px] gap-8 lg:gap-14 items-center">
+      <section className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-8 lg:gap-14 items-center">
         <div className="flex flex-col items-start gap-4">
           <Tape tilt={1}>Off the clock</Tape>
           <h2 className="m-0 font-sans font-bold text-fg text-[28px] md:text-h2 leading-[1.15] tracking-[-0.03em]">

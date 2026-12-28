@@ -2,7 +2,7 @@
 // on y = 0. None is red: red is the one the reader picks up.
 import { circle, type P3, type Pen } from "@davideimola/brand/objects";
 import * as THREE from "three";
-import { box, featherEye, plate, put, ROUND, rod } from "./shapes";
+import { box, featherEye, frame, plate, put, ROUND, rod } from "./shapes";
 
 type Build = (pen: Pen, g: THREE.Group) => void;
 
@@ -386,6 +386,128 @@ const clapper: Build = (pen, g) => {
   g.add(board);
 };
 
+/** An open comic standing on its edges: panels, a balloon, a burst. */
+const comic: Build = (pen, g) => {
+  const z = 2.4;
+  for (const side of [-1, 1]) {
+    const page = put(g, [0, 0, -14], [0, -side * 0.42, 0]);
+    pen.solid(page, box(46, 70, 4, side * 23, 35, 0));
+    const panel = (x: number, y: number, w: number, h: number) =>
+      pen.stroke(page, frame(side > 0 ? x : x - 46, y, w, h, z), true);
+    if (side < 0) {
+      panel(5, 38, 36, 27);
+      panel(5, 5, 16, 28);
+      panel(25, 5, 16, 28);
+      pen.stroke(page, circle(-22, 53, 11, z, 6.5), true);
+      pen.stroke(page, [
+        [-20, 46.5, z],
+        [-13, 41, z],
+        [-14, 48, z],
+      ]);
+    } else {
+      panel(5, 5, 36, 38);
+      panel(5, 48, 36, 17);
+      pen.stroke(
+        page,
+        Array.from({ length: 16 }, (_, k) => {
+          const a = (k * Math.PI) / 8;
+          const r = k % 2 ? 7 : 14;
+          return [23 + Math.cos(a) * r, 24 + Math.sin(a) * r, z] as P3;
+        }),
+        true
+      );
+    }
+  }
+};
+
+const lathe = (points: [number, number][]) =>
+  new THREE.LatheGeometry(
+    points.map(([r, y]) => new THREE.Vector2(r, y)),
+    44
+  );
+
+const wine: Build = (pen, g) => {
+  const bottle = put(g, [-17, 0, -6]);
+  pen.solid(bottle, cyl(13, 13, 48).translate(0, 24, 0), ROUND);
+  pen.solid(
+    bottle,
+    lathe([
+      [13, 48],
+      [12.4, 53],
+      [9.5, 58],
+      [6, 62],
+      [4.6, 67],
+      [4.6, 72],
+    ]),
+    ROUND
+  );
+  pen.solid(bottle, cyl(5.2, 5.2, 18).translate(0, 79, 0), { tone: "ink", round: true });
+  for (const y of [14, 36])
+    pen.stroke(
+      bottle,
+      circle(0, 0, 13.3).map(([a, b]) => [a, y, b] as P3),
+      true
+    );
+  const glass = put(g, [20, 0, 10]);
+  pen.solid(glass, cyl(12, 12, 1.6).translate(0, 0.8, 0), ROUND);
+  pen.solid(glass, cyl(1.4, 1.4, 24, 16).translate(0, 13, 0), ROUND);
+  pen.solid(
+    glass,
+    lathe([
+      [1.4, 24],
+      [8, 27],
+      [12.5, 33],
+      [13.5, 40],
+      [12.6, 48],
+      [10.6, 56],
+    ]),
+    ROUND
+  );
+  for (const [y, r] of [
+    [40, 13.8],
+    [56, 10.6],
+  ])
+    pen.stroke(
+      glass,
+      circle(0, 0, r).map(([a, b]) => [a, y, b] as P3),
+      true
+    );
+};
+
+const television: Build = (pen, g) => {
+  for (const side of [-1, 1]) {
+    const foot = put(g, [side * 26, 0, 0], [0, 0, side * 0.18]);
+    pen.solid(foot, cyl(2.6, 1.8, 14, 14).translate(0, 7, 0), ROUND);
+    const aerial = put(g, [0, 62, 0], [0, 0, -side * 0.6]);
+    pen.solid(aerial, rod(1.1, 30), ROUND);
+    pen.solid(aerial, new THREE.SphereGeometry(2.4, 16, 12).translate(0, 31, 0), ROUND);
+  }
+  pen.solid(g, box(84, 52, 34, 0, 38, 0));
+  const z = 17.6;
+  const [x1, x2, y1, y2, r] = [-36, 18, 18, 58, 8];
+  const corner = (x: number, y: number, from: number) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const a = from + (i / 6) * (Math.PI / 2);
+      return [x + Math.cos(a) * r, y + Math.sin(a) * r, z] as P3;
+    });
+  pen.stroke(
+    g,
+    [
+      ...corner(x2 - r, y2 - r, 0),
+      ...corner(x1 + r, y2 - r, Math.PI / 2),
+      ...corner(x1 + r, y1 + r, Math.PI),
+      ...corner(x2 - r, y1 + r, Math.PI * 1.5),
+    ],
+    true
+  );
+  for (const y of [52, 39]) pen.stroke(g, circle(30, y, 4.6, z), true);
+  for (const y of [28, 23, 18])
+    pen.stroke(g, [
+      [25, y, z],
+      [35, y, z],
+    ]);
+};
+
 const containers: Build = (pen, g) => {
   for (const [x, y] of [
     [0, 0],
@@ -459,5 +581,8 @@ export const THINGS = {
   headphones: { build: headphones, yaw: 0.6 },
   torii: { build: torii, yaw: -0.42 },
   clapper: { build: clapper, yaw: 0.36 },
+  comic: { build: comic, yaw: 0.12 },
+  wine: { build: wine, yaw: 0.2 },
+  television: { build: television, yaw: -0.36 },
 } satisfies Record<string, { build: Build; yaw: number }>;
 export type ThingName = keyof typeof THINGS;
