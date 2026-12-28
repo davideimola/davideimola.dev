@@ -13,7 +13,7 @@ import { JsonLd } from "../../../../components/ui/JsonLd";
 import { SubscribeCTA } from "../../../../components/ui/SubscribeCTA";
 import { Tape } from "../../../../components/ui/Tape";
 import { formatDate } from "../../../../lib/dates";
-import { getAllIssues, getIssueBySlug } from "../../../../lib/newsletter";
+import { getAllIssues, getIssueBySlug, issueTitle } from "../../../../lib/newsletter";
 import { OG_SIZE, ogImageUrl } from "../../../../lib/og-url";
 import { rehypeCodeTitle } from "../../../../lib/rehype-code-title";
 
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // The tape carries the issue number, so the card's title is the subject without it.
   const ogImage = ogImageUrl({
-    title: issue.subject.replace(/^Issue #\d+:\s*/, ""),
+    title: issueTitle(issue.subject),
     category: `Newsletter · Issue #${issue.issue}`,
     path: "/newsletter",
     lead: issue.previewText,
@@ -87,7 +87,7 @@ export default async function NewsletterIssuePage({ params }: Props) {
           <header className="flex flex-col gap-5 pb-10">
             <Tape tilt={0}>Issue {String(issue.issue).padStart(2, "0")}</Tape>
             <h1 className="m-0 font-sans font-bold text-fg text-[34px] sm:text-[48px] leading-[1.05] tracking-[-0.045em]">
-              {issue.subject}
+              {issueTitle(issue.subject)}
             </h1>
             <p className="m-0 font-sans text-[19px] sm:text-[21px] leading-[1.5] text-fg-muted">
               {issue.previewText}

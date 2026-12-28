@@ -56,7 +56,7 @@ export default function BlogPage() {
         </p>
         <p className="m-0 flex flex-wrap items-baseline gap-x-6 gap-y-2">
           <ButtonLink variant="link" size="lg" href="/newsletter">
-            Get them by email, once a month
+            Get the newsletter
           </ButtonLink>
           <a
             href="/rss.xml"

@@ -1,6 +1,6 @@
 import type { BlogPost, Project, Talk } from "./content";
 
-// Pure engine behind the monthly digest. Given a window and the content, it returns the
+// Pure engine behind the newsletter. Given a window and the content, it returns the
 // structured raw material for an issue: posts published in the window, forward-looking
 // talks, optional highlighted projects, and whether the month is empty enough to skip.
 // No I/O: content is passed in, so windowing/selection is deterministic and fixture-testable
