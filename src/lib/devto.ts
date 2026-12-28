@@ -45,6 +45,8 @@ export interface DevtoExisting {
   body_markdown: string;
   tag_list: string[];
   canonical_url: string | null;
+  /** dev.to's own proxy URL, with the address we sent it encoded inside. */
+  cover_image?: string | null;
 }
 
 export type SyncStep =
@@ -76,10 +78,21 @@ export function toDevtoMarkdown(post: BlogPost, baseUrl = SITE_URL): string {
   return `${body}\n\n---\n\n${footer}\n`;
 }
 
+/** What the cover file holds right now, as a short string; undefined when there is no file. */
+export type CoverVersion = (post: BlogPost) => string | undefined;
+
+/** The cover's address with its version on it: dev.to fetches a new address, never an old one again. */
+function coverUrl(heroImage: string, baseUrl: string, version?: string): string {
+  const cover = rasterCover(heroImage);
+  const url = /^https?:/.test(cover) ? cover : `${baseUrl}${cover}`;
+  return version ? `${url}?v=${version}` : url;
+}
+
 export function toDevtoArticle(
   post: BlogPost,
   series: string | null,
-  baseUrl = SITE_URL
+  baseUrl = SITE_URL,
+  coverVersion?: string
 ): DevtoArticle {
   return {
     title: post.title,
@@ -89,7 +102,7 @@ export function toDevtoArticle(
     tags: devtoTags(post),
     canonical_url: `${baseUrl}/blog/${post.slug}`,
     organization_id: DEVTO_ORGANIZATION_ID,
-    ...(post.heroImage ? { main_image: `${baseUrl}${rasterCover(post.heroImage)}` } : {}),
+    ...(post.heroImage ? { main_image: coverUrl(post.heroImage, baseUrl, coverVersion) } : {}),
     ...(series ? { series } : {}),
   };
 }
@@ -121,13 +134,26 @@ export function isDueForSyndication(post: BlogPost, today: string): boolean {
 }
 
 /** Whether dev.to holds something other than what the post generates now. */
+/**
+ * Whether dev.to still shows an older drawing. Only for a versioned cover, and
+ * only when dev.to's URL still holds the address we sent: a cover uploaded by
+ * hand cannot be compared, and guessing would rewrite the copy every day.
+ */
+function coverChanged(existing: DevtoExisting, wanted: DevtoArticle): boolean {
+  const [address, version] = wanted.main_image?.split("?v=") ?? [];
+  if (!existing.cover_image || !version) return false;
+  if (!existing.cover_image.includes(encodeURIComponent(address))) return false;
+  return !existing.cover_image.includes(encodeURIComponent(`${address}?v=${version}`));
+}
+
 export function articleChanged(existing: DevtoExisting, wanted: DevtoArticle): boolean {
   return (
     existing.published !== wanted.published ||
     existing.title !== wanted.title ||
     existing.description !== wanted.description ||
     existing.body_markdown.trim() !== wanted.body_markdown.trim() ||
-    [...existing.tag_list].sort().join(",") !== [...wanted.tags].sort().join(",")
+    [...existing.tag_list].sort().join(",") !== [...wanted.tags].sort().join(",") ||
+    coverChanged(existing, wanted)
   );
 }
 
@@ -137,12 +163,17 @@ export function articleChanged(existing: DevtoExisting, wanted: DevtoArticle): b
  * whatever its date; a draft copy (left by the old RSS import) is touched
  * only once the post is due, so the archive never lands all at once.
  */
-export function planSync(posts: BlogPost[], existing: DevtoExisting[], today: string): SyncStep[] {
+export function planSync(
+  posts: BlogPost[],
+  existing: DevtoExisting[],
+  today: string,
+  coverVersion: CoverVersion = () => undefined
+): SyncStep[] {
   const byKey = new Map(existing.map((a) => [canonicalKey(a.canonical_url), a]));
   const steps: SyncStep[] = [];
   for (const post of posts) {
     if (post.draft || post.syndicate === false) continue;
-    const wanted = toDevtoArticle(post, null);
+    const wanted = toDevtoArticle(post, null, SITE_URL, coverVersion(post));
     const copy = byKey.get(canonicalKey(wanted.canonical_url));
     const due = isDueForSyndication(post, today);
     if (!copy) {
@@ -150,8 +181,8 @@ export function planSync(posts: BlogPost[], existing: DevtoExisting[], today: st
       continue;
     }
     if (!copy.published && !due) continue;
-    // The series and the cover are not compared: dev.to answers with its own
-    // cover URL and no series, so they are sent with every write, not checked.
+    // The series is not compared: dev.to does not answer with one, so it is
+    // sent with every write, not checked.
     if (articleChanged(copy, wanted)) {
       steps.push({ action: "update", post, id: copy.id });
     }

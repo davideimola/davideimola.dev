@@ -76,20 +76,13 @@ export function pickBuildingProject(projects: Project[]): Project | null {
 }
 
 /**
- * The conferences Davide has given a session at, newest first, the year
- * stripped from the event name and each named once. Events he organised are
- * left out: the IN PUBLIC block already names those.
+ * The posts WRITING lists: the newest, except the last row, which goes to the
+ * newest post on a topic the others do not cover, so the block shows the range.
  */
-export function pickSpokenAt(talks: Talk[], today: Date, limit = 5): string[] {
-  const key = todayKey(today);
-  const names: string[] = [];
-  const sorted = [...talks].sort((a, b) => b.date.localeCompare(a.date));
-  for (const talk of sorted) {
-    if (talk.type !== "Conference" || !talk.session || talk.organizer) continue;
-    if (talk.date.slice(0, 10) >= key) continue;
-    const name = talk.event.replace(/\s+\d{4}$/, "");
-    if (!names.includes(name)) names.push(name);
-    if (names.length === limit) break;
-  }
-  return names;
+export function pickLatestPosts<P>(posts: P[], topicOf: (post: P) => string, limit = 4): P[] {
+  const latest = posts.slice(0, limit - 1);
+  const older = posts.slice(limit - 1);
+  const seen = new Set(latest.map(topicOf));
+  const last = older.find((p) => !seen.has(topicOf(p))) ?? older[0];
+  return last ? [...latest, last] : latest;
 }

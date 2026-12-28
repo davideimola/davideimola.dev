@@ -11,7 +11,11 @@
 // from .env.local by the pnpm scripts, a repo secret in the Action). A post is matched to
 // its copy by canonical URL, so nothing is stored here and a copy is never duplicated.
 
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { type BlogPost, getAllPosts, getPostBySlug, romeToday } from "../src/lib/content";
+import { rasterCover } from "../src/lib/covers";
 import {
   canonicalKey,
   type DevtoArticle,
@@ -60,8 +64,17 @@ async function listCopies(): Promise<DevtoExisting[]> {
   }
 }
 
+/** A short hash of the cover's PNG, so a redrawn cover reaches its copy. */
+function coverVersion(post: BlogPost): string | undefined {
+  if (!post.heroImage?.startsWith("/")) return undefined;
+  const file = join(process.cwd(), "public", rasterCover(post.heroImage));
+  if (!existsSync(file)) return undefined;
+  return createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 8);
+}
+
 function articleFor(post: BlogPost): DevtoArticle {
-  return toDevtoArticle(post, getPostSeries(post.slug)?.series.title ?? null);
+  const series = getPostSeries(post.slug)?.series.title ?? null;
+  return toDevtoArticle(post, series, SITE_URL, coverVersion(post));
 }
 
 async function send(post: BlogPost, id: number | null): Promise<void> {
@@ -84,7 +97,7 @@ const pause = () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
 
 async function sync(): Promise<void> {
   const today = romeToday();
-  const steps = planSync(getAllPosts(), await listCopies(), today);
+  const steps = planSync(getAllPosts(), await listCopies(), today, coverVersion);
   if (steps.length === 0) {
     console.log(`Nothing to do on ${today}: every copy matches its post.`);
     return;

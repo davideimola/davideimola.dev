@@ -144,7 +144,10 @@ export default async function BlogPostPage({ params }: Props) {
       <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-12 md:pt-16 pb-20">
         <header className="flex flex-col gap-[22px] max-w-[1000px] pb-10 md:pb-12">
           <Tape tilt={0}>{post.category}</Tape>
-          <h1 className="m-0 font-sans font-bold text-fg text-[38px] sm:text-[52px] lg:text-h1 leading-[1.02] tracking-[-0.045em]">
+          <h1
+            className="m-0 font-sans font-bold text-fg text-[38px] sm:text-[52px] lg:text-h1 leading-[1.02] tracking-[-0.045em] w-fit"
+            data-post-heading=""
+          >
             {post.title}
           </h1>
           <p className="m-0 font-sans text-[19px] sm:text-lead leading-[1.5] text-fg-muted max-w-[820px]">
@@ -200,28 +203,39 @@ export default async function BlogPostPage({ params }: Props) {
           </details>
         )}
 
+        {/* The rail is hidden on a phone: the same list, folded (NN/g) */}
+        {toc.length > 0 && (
+          <details className="lg:hidden mt-6 border-b border-border [&_nav>p]:hidden">
+            <summary className="font-sans font-semibold text-[16px] text-fg cursor-pointer py-3">
+              On this page{" "}
+              <span className="font-mono font-normal text-[13px] text-fg-subtle">
+                {toc.length} sections
+              </span>
+            </summary>
+            <div className="pb-5 pt-1">
+              <TableOfContents items={toc} />
+            </div>
+          </details>
+        )}
+
         <div className="pt-10 md:pt-14 grid grid-cols-1 lg:grid-cols-[minmax(0,700px)_240px] lg:justify-between gap-12">
           {/* Article: the 700px reading column (docs/brand.md, "Site") */}
           <article className="min-w-0">
             {/* Hero image */}
             {/* An SVG cover draws itself; a raster one is shown as it is */}
-            {cover ? (
-              <DrawnCover
-                light={cover.light}
-                dark={cover.dark}
-                alt={post.heroImageAlt ?? post.title}
-                className="mb-10"
-              />
-            ) : (
-              post.heroImage && (
-                <PostCover
-                  src={post.heroImage}
+            <div className="mb-10" data-post-hero="">
+              {cover ? (
+                <DrawnCover
+                  light={cover.light}
+                  dark={cover.dark}
                   alt={post.heroImageAlt ?? post.title}
-                  priority
-                  className="mb-10"
                 />
-              )
-            )}
+              ) : (
+                post.heroImage && (
+                  <PostCover src={post.heroImage} alt={post.heroImageAlt ?? post.title} priority />
+                )
+              )}
+            </div>
 
             {/* Content */}
             <div id="article-content" className="prose max-w-none">

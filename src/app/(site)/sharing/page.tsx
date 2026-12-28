@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { type EventRow, OrganisedEvents } from "../../../components/sections/OrganisedEvents";
+import { ButtonLink } from "../../../components/ui/Button";
 import { CopyButton } from "../../../components/ui/CopyButton";
 import { DisclosureRow } from "../../../components/ui/DisclosureRow";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
-import { OrganisedMap } from "../../../components/ui/OrganisedMap";
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
@@ -198,54 +199,6 @@ function StageYears({ groups, today }: { groups: YearRows[]; today: Date }) {
   ));
 }
 
-// Organised events are evidence for On stage, not its equal: denser rows,
-// the Host as a label. On phones the day, city and Host share a second line.
-const ORGANISED_COLS =
-  "grid grid-cols-[56px_minmax(0,1fr)] md:grid-cols-[56px_64px_minmax(0,1fr)_120px_150px] gap-x-5 gap-y-0.5";
-
-function OrganisedYears({
-  groups,
-  hostName,
-}: {
-  groups: YearRows[];
-  hostName: Map<string, string>;
-}) {
-  return groups.map((group) =>
-    group.talks.map((talk, i) => (
-      <div
-        key={talk.slug}
-        id={talk.slug}
-        className={`scroll-mt-28 ${ORGANISED_COLS} py-2.5 border-b border-border items-baseline`}
-      >
-        <span className="font-sans font-bold text-[17px] tracking-[-0.02em] text-fg">
-          {i === 0 ? group.year : ""}
-        </span>
-        <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
-          {formatDayMonth(talk.date)}
-        </span>
-        <span className="font-sans text-[16px] leading-[1.35] text-fg">
-          {/* Only a conference series carries its year in the name; a meetup
-              title can end in one ("Dev/DevRel nel 2024"). */}
-          <span className="font-semibold">
-            {talk.type === "Conference" ? eventName(talk.event) : talk.event}
-          </span>
-          <span className="text-fg-subtle"> · {talk.type}</span>
-        </span>
-        <span className="hidden md:block font-sans text-[15px] text-fg-muted">
-          {city(talk.location)}
-        </span>
-        <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
-          {hostName.get(talk.host ?? "") ?? ""}
-        </span>
-        <span className="md:hidden col-start-2 font-sans text-[14px] text-fg-subtle">
-          {formatDayMonth(talk.date)} · {city(talk.location)} ·{" "}
-          {hostName.get(talk.host ?? "") ?? ""}
-        </span>
-      </div>
-    ))
-  );
-}
-
 // What the "Earlier years" row holds: "8 more, 2023 to 2024".
 function earlierDetail(groups: YearRows[]): string {
   const count = groups.reduce((n, g) => n + g.talks.length, 0);
@@ -285,6 +238,28 @@ export default function SharingPage() {
   const legend = legendHosts(hosts);
   const hostName = new Map(hosts.map((h) => [h.slug, h.name]));
   const upcoming = legend.filter((h) => h.upcoming);
+  const upcomingRows: EventRow[] = upcoming.map((h) => ({
+    id: `next-${h.slug}`,
+    year: "next",
+    day: h.upcoming?.month ? formatMonthYear(h.upcoming.month) : "",
+    title: h.upcoming?.title ?? "",
+    city: h.upcoming?.city ?? "",
+    host: h.name,
+  }));
+  const eventRows = (groups: YearRows[]): EventRow[] =>
+    groups.flatMap((g) =>
+      g.talks.map((t) => ({
+        id: t.slug,
+        year: g.year,
+        day: formatDayMonth(t.date),
+        // Only a conference series carries its year in the name; a meetup
+        // title can end in one ("Dev/DevRel nel 2024").
+        title: t.type === "Conference" ? eventName(t.event) : t.event,
+        type: t.type,
+        city: city(t.location),
+        host: hostName.get(t.host ?? "") ?? "",
+      }))
+    );
 
   const talksSchema = {
     "@context": "https://schema.org",
@@ -345,6 +320,19 @@ export default function SharingPage() {
             open source. Concrete sessions, honest about tradeoffs, with something to apply the next
             day.
           </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ButtonLink
+              variant="primary"
+              size="lg"
+              href="/contact"
+              {...eventAttributes(EVENTS.speakingInvite, { from: "sharing-header" })}
+            >
+              Invite me to speak
+            </ButtonLink>
+            <ButtonLink variant="link" size="lg" href="#speaker-kit">
+              Bio, headshot and logos
+            </ButtonLink>
+          </div>
         </div>
         <dl className="m-0 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-rule pt-[22px]">
           {STATS.map((stat) => (
@@ -422,9 +410,13 @@ export default function SharingPage() {
           I don't only talk: I help run the rooms where others can too.
         </Side>
         <div className="flex flex-col min-w-0">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-            {/* The one visual of the section: where, and in red where now. */}
-            <OrganisedMap cities={mapCities(allTalks, hosts)} className="w-full max-w-[440px]" />
+          {/* The one visual of the section: where, and in red where now. */}
+          <OrganisedEvents
+            cities={mapCities(allTalks, hosts)}
+            recent={[...upcomingRows, ...eventRows(organised.recent)]}
+            earlier={eventRows(organised.earlier)}
+            earlierDetail={organised.earlier.length > 0 ? earlierDetail(organised.earlier) : ""}
+          >
             <ul className="m-0 p-0 list-none flex flex-col">
               {legend.map((host) => {
                 const series = hostSeries(allTalks, host.slug);
@@ -464,49 +456,7 @@ export default function SharingPage() {
                 );
               })}
             </ul>
-          </div>
-
-          <div
-            className={`hidden md:grid ${ORGANISED_COLS} mt-10 pb-2.5 border-b border-rule font-mono text-[13px] text-fg-subtle`}
-          >
-            <span>When</span>
-            <span />
-            <span>Event</span>
-            <span>Where</span>
-            <span>Host</span>
-          </div>
-          <div className="mt-8 md:mt-0 border-t md:border-t-0 border-rule">
-            {upcoming.map((host) => (
-              <div
-                key={host.slug}
-                className={`${ORGANISED_COLS} py-2.5 border-b border-border items-baseline`}
-              >
-                <span className="font-mono text-[13px] text-fg">next</span>
-                <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
-                  {host.upcoming?.month && formatMonthYear(host.upcoming.month)}
-                </span>
-                <span className="font-sans font-semibold text-[16px] leading-[1.35] text-fg">
-                  {host.upcoming?.title}
-                </span>
-                <span className="hidden md:block font-sans text-[15px] text-fg-muted">
-                  {host.upcoming?.city}
-                </span>
-                <span className="hidden md:block font-mono text-[13px] text-fg-subtle">
-                  {host.name}
-                </span>
-                <span className="md:hidden col-start-2 font-sans text-[14px] text-fg-subtle">
-                  {host.upcoming?.month && `${formatMonthYear(host.upcoming.month)} · `}
-                  {host.upcoming?.city} · {host.name}
-                </span>
-              </div>
-            ))}
-            <OrganisedYears groups={organised.recent} hostName={hostName} />
-          </div>
-          {organised.earlier.length > 0 && (
-            <DisclosureRow label="Earlier years" detail={earlierDetail(organised.earlier)}>
-              <OrganisedYears groups={organised.earlier} hostName={hostName} />
-            </DisclosureRow>
-          )}
+          </OrganisedEvents>
         </div>
       </section>
 

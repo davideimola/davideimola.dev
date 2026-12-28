@@ -56,11 +56,11 @@ const ROWS: { label: string; body: ReactNode }[] = [
   },
   {
     label: "Drawings",
-    body: "Every post cover is a monoline drawing in the mark's stroke: ink on paper, round ends, exactly one red detail. Each one draws itself the first time it scrolls into view, and has a night twin for the dark theme.",
+    body: "Every post cover is a thing built in three dimensions and drawn in the mark's stroke: ink on paper, round ends, exactly one red detail. Each one draws itself the first time it scrolls into view, and has a night twin for the dark theme. On the about page you can pick the things up: three.js loads only after the drawing is done.",
   },
   {
     label: "Motion",
-    body: "Only the brand moves, never the text. The mark ties its knot on the first visit to the home page, the marker draws its line once, and a post closes on the knot. With reduced motion turned on, everything arrives already drawn.",
+    body: "Only the brand, the drawings and the photo move, never the text you are reading. The mark ties its knot on the first visit to the home page, the marker draws its line once, my portrait takes its colour back under a brush, and a post closes on the knot. A post's cover and title travel with you when you open it. With reduced motion turned on, everything arrives already drawn.",
   },
   {
     label: "Code",

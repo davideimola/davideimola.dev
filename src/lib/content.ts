@@ -102,13 +102,15 @@ export interface Project {
   flagship?: boolean;
   /** The project this one belongs to: Open Source Day is Schrodinger Hat's. */
   partOf?: string;
-  /** Three short facts the home BUILDING block lists under the flagship. */
+  /** Three short facts /projects lists under the flagship. */
   highlights?: string[];
   /** A one-line way to try it, shown under the flagship. */
   quickstart?: string;
   /** Slug of the post that introduces it. */
   post?: string;
   tags: string[];
+  /** A few words for the home BUILDING row; the tags stand in when it is missing. */
+  tagline?: string;
   description: string;
 }
 

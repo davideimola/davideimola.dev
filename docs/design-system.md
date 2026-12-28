@@ -49,6 +49,9 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 - **Card** — straight, `bg-surface` plus hairline, hover darkens the hairline. Optional `tape` on the top-left edge.
 - **Photo** — a photograph of people: black and white, its colour painted back left to right on hover in the marker's timing. Fills a sized `relative` parent.
 - **OrganisedMap** (`ui/OrganisedMap.tsx`): the cities where Davide organised events, on `/sharing`. Drawn inline because its counts come from `talks.json`. A circle's area carries the count, printed inside it; the one red circle is the city he organises in now. Capped at 440px wide. Chosen from four prototyped variants (branch `prototype/organised-map`, variant B). The talks get no map: their cities say little, and one map per page.
+- **OrganisedEvents** (`sections/OrganisedEvents.tsx`): the map with its cities as buttons, and the list of organised events they filter.
+- **ObjectShelf** (`ui/ObjectShelf.tsx`): things on ruled shelves, three to a row, drawn first and then live: hover lifts, a click turns one round, paints it red and says what it is, a drag turns it by hand. The scenes are in `src/drawings/things.ts`. One shelf per subject: work in the About header, hobbies at the end of the page.
+- **BrushPhoto** (`ui/BrushPhoto.tsx`): laid over the home portrait, gives its colour back under the pointer. Home only; every other portrait uses `Photo`.
 - **Badge** — status pills only (Coming soon, Conference, roles). Never for section labels (tape) or tags (`#tag` in mono).
 - **DisclosureRow** (`ui/DisclosureRow.tsx`): a row of a ruled list that holds more rows, full width on the same hairline, with a plus that turns into a minus. The label is a noun and the detail says how much is inside ("Earlier years", "8 more, 2023 to 2024"). It stays when open, so it also closes. Underlined text is for links that go somewhere, never for a disclosure in a list.
 - **SectionHeader** — tape plus an optional mono "see all" link.
@@ -71,7 +74,7 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 
 Portraits and photos of people are black and white (`Photo`) and take their colour back on hover, swept in left to right. A tape may sit on a photo's edge; the mark never sits on a photo.
 
-Blog covers are monoline ink illustrations on paper with exactly one red detail, shown as they are (see CLAUDE.md, Rules).
+Blog covers are things built as scenes (`src/drawings/covers.ts`) and drawn as monoline ink on paper with exactly one red detail, shown as they are (see CLAUDE.md, Rules).
 
 ## Usability
 
@@ -96,5 +99,7 @@ The brand's "Clarity" rules (docs/brand.md) applied to the web, after NN/g. Only
 - `motion/react` for scroll reveals; CSS transitions of 150ms for colour and border.
 - The marker draws once (~500ms). Nothing blinks, nothing loops.
 - A post's cover draws itself once in the post page, the red detail last (`DrawnCover`); the NavBar mark traces its graph on the first load of the home (`Mark draw`) and the wordmark's two knots answer it (`Wordmark echo`). Motion belongs to the brand's elements, never to the text.
+- A drawing may come alive after it has drawn itself (`ObjectShelf`, `ArgusEyes`): it looks the same at rest, answers the pointer, and renders nothing while nothing moves.
+- A post's cover and title travel between pages (`PostTransition`); reduced motion turns it off.
 - `prefers-reduced-motion` collapses every animation and transition (`globals.css`).
 - Never `transition-all`.

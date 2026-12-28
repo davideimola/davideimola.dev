@@ -26,6 +26,7 @@ export function PostCover({
   const darkSrc = darkCover(src);
   return (
     <div
+      data-cover=""
       className={`relative w-full aspect-video overflow-hidden border border-border bg-[var(--di-color-paper)] dark:bg-[var(--di-color-night)] ${className}`}
     >
       <Image

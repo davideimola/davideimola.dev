@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ArgusEyes } from "../../../components/ui/ArgusEyes";
 import { ButtonLink } from "../../../components/ui/Button";
+import { DrawnCover } from "../../../components/ui/DrawnCover";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape, type TapeTilt } from "../../../components/ui/Tape";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import type { Project } from "../../../lib/content";
 import { getAllProjects, getOssContributions, getPostBySlug } from "../../../lib/content";
+import { loadDrawableCover } from "../../../lib/cover-files";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 
 const DESCRIPTION = "What I build, in the open and for myself.";
@@ -97,6 +100,8 @@ export default function ProjectsPage() {
     throw new Error(`/projects: the flagship's post "${flagship.post}" does not exist.`);
   }
 
+  const drawing = flagshipPost?.heroImage ? loadDrawableCover(flagshipPost.heroImage) : null;
+
   return (
     <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-10 md:pt-16">
       <header className="flex flex-col gap-6 max-w-[900px]">
@@ -109,7 +114,7 @@ export default function ProjectsPage() {
       </header>
 
       {flagship && (
-        <section className="mt-14 md:mt-[72px] pt-8 border-t border-rule grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-8 lg:gap-16">
+        <section className="mt-14 md:mt-[72px] pt-8 border-t border-rule grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_500px] gap-8 lg:gap-14">
           <div className="flex flex-col gap-[18px]">
             <span className="font-mono text-[13px] text-fg-subtle">
               In the open · {startYear(flagship.period)} to present
@@ -120,6 +125,22 @@ export default function ProjectsPage() {
             <p className="m-0 font-sans text-[18px] md:text-[21px] leading-[1.55] text-fg-body max-w-[620px]">
               {flagship.description}
             </p>
+            {flagship.highlights && (
+              <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
+                {flagship.highlights.map((fact) => (
+                  <li
+                    key={fact}
+                    className="flex items-baseline gap-2.5 font-sans text-[16px] leading-[1.5] text-fg-muted"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 w-1.5 h-1.5 bg-fg translate-y-[-2px]"
+                    />
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="flex flex-wrap items-center gap-5 mt-1.5">
               {flagship.github && (
                 <ButtonLink
@@ -143,7 +164,18 @@ export default function ProjectsPage() {
               )}
             </div>
           </div>
-          <div className="flex flex-col gap-3 lg:pt-[34px]">
+          <div className="flex flex-col gap-4 lg:pt-2">
+            {drawing && flagshipPost && (
+              <a href={`/blog/${flagshipPost.slug}`} aria-label={`Read: ${flagshipPost.title}`}>
+                <ArgusEyes>
+                  <DrawnCover
+                    light={drawing.light}
+                    dark={drawing.dark}
+                    alt={flagshipPost.heroImageAlt ?? flagshipPost.title}
+                  />
+                </ArgusEyes>
+              </a>
+            )}
             {flagship.quickstart && (
               <pre className="m-0 bg-surface border border-border px-5 py-[18px] font-mono text-[14px] leading-[1.6] text-fg whitespace-pre-wrap break-words">
                 <span className="text-fg-subtle select-none" aria-hidden="true">

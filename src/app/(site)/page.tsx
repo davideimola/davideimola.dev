@@ -1,30 +1,20 @@
 import {
-  BuildingSection,
-  CommunitySection,
+  BuildAndStageSection,
   HeroSection,
   NewsletterSection,
-  StageSection,
   WritingSection,
 } from "../../components/sections";
 import { JsonLd } from "../../components/ui/JsonLd";
-import { topicCounts } from "../../lib/blog-index";
-import { getAllPosts, getAllProjects, getAllTalks, getPostBySlug } from "../../lib/content";
-import { loadDrawableCover } from "../../lib/cover-files";
-import { getAboutNarrative } from "../../lib/cv";
-import { pickBuildingProject, pickSpokenAt, pickStageTalks } from "../../lib/home-cards";
+import { getAllPosts, getAllProjects, getAllTalks } from "../../lib/content";
+import { formatDayMonthYear } from "../../lib/dates";
+import { pickBuildingProject, pickLatestPosts, pickStageTalks } from "../../lib/home-cards";
 import { PERSON_SCHEMA } from "../../lib/schema";
-import { describeKind, hostedBy, organisedByKind } from "../../lib/sharing";
+import { TOPICS, topicOf } from "../../lib/topics";
 
-// The association COMMUNITY presents, read from projects.json; its events are
-// the organised talks whose `host` is this slug.
-const ASSOCIATION = "schrodinger-hat";
-const ASSOCIATION_HISTORY = "/sharing#organising";
-
-// How many talk cards ON STAGE shows, always that many.
-const STAGE_CARDS = 3;
-
-// How many of the latest posts WRITING lists.
+// How many rows each block lists, always that many.
 const LATEST_POSTS = 4;
+const BUILDING_ROWS = 4;
+const STAGE_ROWS = 3;
 
 // Hourly: ON STAGE moves a talk from Next to the past on its own when its day
 // passes, without a deploy.
@@ -39,72 +29,50 @@ const WEBSITE_SCHEMA = {
     "Tech Lead at RedCarbon, building AI agents for cybersecurity. Conference speaker on AI, security, and Go.",
 };
 
-// The home tells one story in order: who I am (HERO), what I build (BUILDING),
-// what I write (WRITING), where I say it out loud (ON STAGE, titled with the
-// Record's creed), the community I ran (COMMUNITY), and one way to keep in
-// touch (NEWSLETTER).
+// The home answers three questions in order: who I am (HERO), what I write
+// (WRITING), what I build and where I say it out loud (BUILDING, ON STAGE), then
+// one way to keep in touch (NEWSLETTER).
 export default function HomePage() {
   const posts = getAllPosts();
-  const talks = getAllTalks();
   const projects = getAllProjects();
-  const today = new Date();
-  const { creed } = getAboutNarrative();
 
   const building = pickBuildingProject(projects);
-  const buildingPost = building?.post ? getPostBySlug(building.post) : null;
-  if (building?.post && !buildingPost) {
-    throw new Error(
-      `Home: "${building.slug}" names the post "${building.post}", which does not exist.`
-    );
-  }
-  const drawing = buildingPost?.heroImage ? loadDrawableCover(buildingPost.heroImage) : null;
-  const buildingHref = building?.github ?? building?.url;
-
-  // Closed at the end of 2026: what is left of it is the history on /sharing,
-  // so the block links there rather than to a site that may not outlive it.
-  const association = projects.find((p) => p.slug === ASSOCIATION);
-  if (!association) throw new Error(`Home: the association "${ASSOCIATION}" is not a project.`);
-  const events = organisedByKind(hostedBy(talks, ASSOCIATION)).map(describeKind);
+  if (!building) throw new Error("Home: no active project to show under Building.");
+  const buildingHref = building.github ?? building.url;
+  const others = projects.filter(
+    (p) => p !== building && p.status === "active" && (p.group === "open" || p.group === "personal")
+  );
 
   return (
     <>
       <JsonLd data={PERSON_SCHEMA} />
       <JsonLd data={WEBSITE_SCHEMA} />
-      <HeroSection
-        flagship={building && buildingHref ? { title: building.title, href: buildingHref } : null}
-      />
-      {building && (
-        <BuildingSection
-          project={building}
-          cover={
-            buildingPost && drawing
-              ? { drawable: drawing, alt: buildingPost.heroImageAlt ?? buildingPost.title }
-              : null
+      {/* clip, not hidden: the pile of covers peels over its box's edge */}
+      <div className="overflow-x-clip">
+        <HeroSection
+          flagship={
+            buildingHref ? { slug: building.slug, title: building.title, href: buildingHref } : null
           }
-          post={buildingPost}
-          others={projects.filter((p) => p.group === "personal" && p.status === "active")}
         />
-      )}
-      <WritingSection
-        posts={posts.slice(0, LATEST_POSTS)}
-        topics={topicCounts(posts)}
-        total={posts.length}
-      />
-      <StageSection
-        quote={creed.quote}
-        stage={pickStageTalks(talks, today, STAGE_CARDS)}
-        spokenAt={pickSpokenAt(talks, today)}
-        talkCount={talks.length}
-      />
-      <CommunitySection
-        association={{
-          title: association.title,
-          description: association.description,
-          href: ASSOCIATION_HISTORY,
-        }}
-        events={events}
-      />
-      <NewsletterSection />
+        <WritingSection
+          total={posts.length}
+          posts={pickLatestPosts(posts, topicOf, LATEST_POSTS).map((p) => ({
+            slug: p.slug,
+            title: p.title,
+            cover: p.heroImage ?? "",
+            meta: [
+              formatDayMonthYear(p.date),
+              TOPICS.find((t) => t.slug === topicOf(p))?.label,
+              p.readingTime.replace(" read", ""),
+            ].join(" · "),
+          }))}
+        />
+        <BuildAndStageSection
+          projects={[building, ...others].slice(0, BUILDING_ROWS)}
+          stage={pickStageTalks(getAllTalks(), new Date(), STAGE_ROWS)}
+        />
+        <NewsletterSection />
+      </div>
     </>
   );
 }

@@ -28,6 +28,7 @@
     "period": "2026–present",
     "featured": true,
     "tags": ["AI", "Security", "Go"],
+    "tagline": "AI security review agent · Go",
     "description": "Open-source AI security review agent written in Go. It runs real scanners (Semgrep, Gitleaks, OSV-Scanner) and reasons about their findings like an analyst would, or serves them over MCP as a toolbox for the AI you already use.",
     "group": "open",
     "flagship": true,
@@ -47,6 +48,7 @@
     "period": "2026–present",
     "featured": false,
     "tags": ["AI", "Go", "Security"],
+    "tagline": "Security checks for coding agents",
     "description": "The skills I write for coding agents: Go security checks from my GoLab talk, to install in your repo, and the ones I run my writing and speaking with, to read.",
     "group": "open"
   },
@@ -60,6 +62,7 @@
     "featured": false,
     "group": "open",
     "tags": ["Community", "Next.js"],
+    "tagline": "Every tech event in the region",
     "description": "The tech events of Veneto in one place, starting from Verona: meetups, talks, maker evenings and hackathons, collected from the communities' public calendars. Filter by city, subscribe to a calendar, propose an event."
   },
   {
@@ -71,6 +74,7 @@
     "featured": false,
     "group": "personal",
     "tags": ["Next.js", "PostgreSQL", "MCP"],
+    "tagline": "My reading library, over MCP",
     "description": "A single-owner library of what I have read, what I thought of it and what comes next, readable by Claude and ChatGPT over MCP. It also feeds the reading strip on my /now page."
   },
   {
@@ -82,6 +86,7 @@
     "featured": false,
     "group": "personal",
     "tags": ["Next.js", "PostgreSQL", "MCP"],
+    "tagline": "My wine and spirits record, over MCP",
     "description": "The same idea for wine and spirits: what I tasted, what is in the house and what is worth trying, for a sommelier that reads it over MCP."
   },
   {
@@ -92,6 +97,7 @@
     "featured": false,
     "group": "personal",
     "tags": ["Next.js", "PostgreSQL"],
+    "tagline": "My Pokémon card collection",
     "description": "A tracker for my Pokémon card collection: where it stands, which cards I want and which I don't, and what is still missing to complete the Pokédex."
   }
 ]

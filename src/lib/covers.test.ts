@@ -57,6 +57,13 @@ describe.each(["blog", "pages"])("%s cover files", (dir) => {
       for (const c of colours(twin)) expect(dark).toContain(c);
     });
 
+    if (dir === "blog" && file.endsWith("/cover.svg")) {
+      it(`${file}: has its PNG render, for dev.to and social cards`, () => {
+        const png = join(blog, file.replace(/\.svg$/, ".png"));
+        expect(existsSync(png), "run pnpm covers:png").toBe(true);
+      });
+    }
+
     if (file.includes("/figures/")) {
       it(`${file}: has its PNG render, for dev.to and feed readers`, () => {
         const png = join(blog, file.replace(/\.svg$/, ".png"));

@@ -1,4 +1,5 @@
 import { Footer } from "../../components/layout";
+import { PostTransition } from "../../components/layout/PostTransition";
 import { MAIN_CONTENT_ID, SiteShell } from "../../components/layout/SiteShell";
 import { buildSearchIndex } from "../../lib/search";
 
@@ -18,6 +19,7 @@ export default function SiteLayout({
 
   return (
     <SiteShell items={searchItems}>
+      <PostTransition />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
