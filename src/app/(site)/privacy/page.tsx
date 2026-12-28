@@ -106,8 +106,8 @@ const ROWS: RuledRow[] = [
         <p>
           Comments under the posts are GitHub Discussions, shown through{" "}
           <a href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md">giscus</a>. When
-          you scroll near them, your browser contacts giscus, GitHub and Google Fonts. Commenting
-          takes a GitHub account, and what you write is public and falls under{" "}
+          you scroll near them, your browser contacts giscus and GitHub. Commenting takes a GitHub
+          account, and what you write is public and falls under{" "}
           <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
             GitHub's privacy statement
           </a>

@@ -7,9 +7,22 @@ import tokens from "@davideimola/brand/tokens.json";
 
 type Mode = "light" | "dark";
 
-// Iframes do not inherit the page's fonts, so the theme loads its own.
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;600;700&display=swap";
+// Iframes do not inherit the page's fonts, so the theme loads its own: from this
+// site, never Google Fonts, so a reader's browser does not contact Google. The
+// paths are relative to the stylesheet, and Vercel serves public/ with an open
+// CORS header, which a font fetched from giscus.app needs.
+const FONTS = [
+  ["Schibsted Grotesk", 400, "SchibstedGrotesk-Regular"],
+  ["Schibsted Grotesk", 600, "SchibstedGrotesk-SemiBold"],
+  ["Schibsted Grotesk", 700, "SchibstedGrotesk-Bold"],
+  ["IBM Plex Mono", 400, "IBMPlexMono-Regular"],
+  ["IBM Plex Mono", 500, "IBMPlexMono-Medium"],
+]
+  .map(
+    ([family, weight, file]) =>
+      `@font-face { font-family: "${family}"; font-weight: ${weight}; font-display: swap; src: url("/fonts/${file}.ttf") format("truetype"); }`
+  )
+  .join("\n");
 
 const TOKENS = [
   "bg",
@@ -28,7 +41,7 @@ const TOKENS = [
 export function giscusThemeCss(mode: Mode): string {
   const palette = tokens.color[mode] as Record<string, string>;
   const values = TOKENS.map((name) => `  --di-${name}: ${palette[name]};`).join("\n");
-  return `@import url("${FONTS}");
+  return `${FONTS}
 
 :root {
 ${values}
