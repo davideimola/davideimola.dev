@@ -32,25 +32,10 @@
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-  }
-}
-
-/* `dark:` matches whenever the dark tokens are active: an explicit
-   data-theme="dark", or the system preference unless the visitor pinned light.
+/* `dark:` matches when the visitor picked dark. The system preference is not
+   asked: the root layout pins data-theme="light" (ADR-0010).
    Prefer tokens over `dark:`; it exists for the rare asset that cannot use one. */
-@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
-      @slot;
-    }
-  }
-}
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   /* The brand type scale (docs/brand.md, "Typography"). Display and h1 are too

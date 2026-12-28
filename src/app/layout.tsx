@@ -73,10 +73,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // suppressHydrationWarning: THEME_INIT_SCRIPT sets data-theme on <html>
-    // before React hydrates, on purpose.
+    // Light for everyone, whatever the system prefers (ADR-0010).
+    // suppressHydrationWarning: THEME_INIT_SCRIPT turns data-theme to the
+    // visitor's own pick before React hydrates, on purpose.
     <html
       lang="en"
+      data-theme="light"
       suppressHydrationWarning
       className={`${schibstedGrotesk.variable} ${ibmPlexMono.variable} ${barlowCondensed.variable} h-full`}
     >

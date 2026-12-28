@@ -9,26 +9,19 @@ import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "../../lib/theme";
 export const THEME_CHANGE_EVENT = "themechange";
 
 function currentTheme(): Theme {
-  const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-  return resolveTheme(document.documentElement.getAttribute("data-theme"), systemDark);
+  return resolveTheme(document.documentElement.getAttribute("data-theme"));
 }
 
 /**
- * The theme the page is showing, kept in sync with the toggle and with the
- * system preference. `null` until mounted: the server cannot know it.
+ * The theme the page is showing, kept in sync with the toggle. `null` until mounted: the server cannot know it.
  */
 export function useResolvedTheme(): Theme | null {
   const [theme, setTheme] = useState<Theme | null>(null);
   useEffect(() => {
     const update = () => setTheme(currentTheme());
     update();
-    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
-    media?.addEventListener("change", update);
     window.addEventListener(THEME_CHANGE_EVENT, update);
-    return () => {
-      media?.removeEventListener("change", update);
-      window.removeEventListener(THEME_CHANGE_EVENT, update);
-    };
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, update);
   }, []);
   return theme;
 }
@@ -37,8 +30,7 @@ interface ThemeToggleProps {
   className?: string;
 }
 
-// Light by default, the system preference until the visitor picks, then the
-// pick, stored per browser. The icon is chosen by CSS (`dark:`), not state, so
+// Light until the visitor picks, then the pick, stored per browser. The icon is chosen by CSS (`dark:`), not state, so
 // the server render is already right and nothing flips on hydration.
 export function ThemeToggle({ className = "" }: ThemeToggleProps) {
   function toggle() {

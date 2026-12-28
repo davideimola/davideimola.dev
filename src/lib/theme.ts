@@ -1,11 +1,10 @@
-// The visitor's theme choice. Light is the default and the system preference
-// decides until the visitor picks a side with the toggle; the pick is stored
-// per browser and applied before first paint by THEME_INIT_SCRIPT, so a
+// The visitor's theme choice. Every page opens light, whatever the system
+// prefers (ADR-0010), until the visitor picks dark with the toggle; the pick is
+// stored per browser and applied before first paint by THEME_INIT_SCRIPT, so a
 // returning dark-mode visitor never sees a light flash.
 //
-// The brand tokens (`@davideimola/brand/tokens.css`) key the dark palette off
-// `data-theme="dark"` on <html>, or the system preference unless the page pins
-// `data-theme="light"`. Absent attribute = follow the system.
+// The brand tokens (`@davideimola/brand/tokens.css`) follow the system unless
+// the page pins `data-theme`, so the root layout serves <html data-theme="light">.
 
 export type Theme = "light" | "dark";
 
@@ -15,13 +14,9 @@ export function isTheme(value: unknown): value is Theme {
   return value === "light" || value === "dark";
 }
 
-/** The theme the page is showing right now, attribute first, then the system. */
-export function resolveTheme(
-  attribute: string | null | undefined,
-  systemPrefersDark: boolean
-): Theme {
-  if (isTheme(attribute)) return attribute;
-  return systemPrefersDark ? "dark" : "light";
+/** The theme the page is showing: dark only when the visitor asked for it. */
+export function resolveTheme(attribute: string | null | undefined): Theme {
+  return attribute === "dark" ? "dark" : "light";
 }
 
 // Inlined into <head>. Runs before the body is parsed; storage can throw in a
