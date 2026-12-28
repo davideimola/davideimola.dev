@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { getAllProjects } from "../lib/content";
 import { coverSvg } from "./cover-svg";
 import { COVERS } from "./covers";
+import { drawLetter, LETTER } from "./letter";
 import { drawProject, PROJECT_BOX } from "./project-things";
 import { drawRoom, ROOM, seats } from "./room";
 import { drawShelf } from "./shelf-layout";
@@ -83,5 +84,18 @@ describe("the room on /sharing", () => {
       expect(Math.max(...x)).toBeLessThanOrEqual(ROOM.width);
       expect(Math.min(...y)).toBeGreaterThanOrEqual(0);
       expect(Math.max(...y)).toBeLessThanOrEqual(ROOM.height);
+    });
+});
+
+describe("the letter on /newsletter", () => {
+  for (const sealed of [false, true])
+    it(`${sealed ? "sealed" : "open"}: stays in its box, red only on the seal`, () => {
+      const { strokes, fills } = drawLetter(sealed);
+      expect([...strokes, ...fills].some((l) => l.tone === "red")).toBe(sealed);
+      const at = strokes.flatMap((l) => xs(l.d));
+      const [x, y] = [at.map((p) => p[0]), at.map((p) => p[1])];
+      expect(Math.min(...x, ...y)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...x)).toBeLessThanOrEqual(LETTER.width);
+      expect(Math.max(...y)).toBeLessThanOrEqual(LETTER.height);
     });
 });

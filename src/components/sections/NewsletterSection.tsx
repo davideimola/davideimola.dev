@@ -12,10 +12,10 @@ export function NewsletterSection() {
         </Tape>
         <div className="flex flex-col gap-3 md:gap-3.5">
           <h2 className="m-0 font-sans font-bold text-fg text-[26px] md:text-[40px] leading-[1.05] tracking-[-0.04em]">
-            One email a month
+            An email when I have something to say
           </h2>
           <p className="m-0 font-sans text-[16px] md:text-[19px] leading-[1.55] text-fg-body">
-            A monthly digest of everything I write, build and speak about.
+            What actually happened: what I found, tried, built and killed.
           </p>
         </div>
         <div className="flex flex-col gap-2.5">

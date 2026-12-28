@@ -407,7 +407,9 @@ export default function LinksPage() {
 
       <Group tape="Keep in touch" tilt={0}>
         <div className="py-3.5 border-b border-border flex flex-col gap-2">
-          <span className="font-sans font-semibold text-[17px] text-fg">One email a month</span>
+          <span className="font-sans font-semibold text-[17px] text-fg">
+            An email when I have something to say
+          </span>
           <SubscribeForm mode="inline" label={null} />
         </div>
         <Row

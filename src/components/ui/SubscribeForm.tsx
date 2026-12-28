@@ -19,7 +19,7 @@ interface SubscribeFormProps {
   mode?: "full" | "inline" | "compact";
   /** Visible label. `null` hides it (the field keeps an aria-label). */
   label?: string | null;
-  /** A line under the field, e.g. "One email a month. Unsubscribe from any issue." */
+  /** A line under the field, e.g. "No schedule. Unsubscribe from any issue." */
   note?: ReactNode;
   /** Field background: `surface` on the page ground, `bg` inside a white block. */
   field?: "surface" | "bg";

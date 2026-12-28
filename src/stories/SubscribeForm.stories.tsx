@@ -19,7 +19,7 @@ type Story = StoryObj<typeof SubscribeForm>;
 
 /** The /newsletter hero. */
 export const Full: Story = {
-  args: { mode: "full", note: "One email a month. Unsubscribe from any issue." },
+  args: { mode: "full", note: "No schedule. Unsubscribe from any issue." },
   render: (args) => (
     <div className="max-w-[620px]">
       <SubscribeForm {...args} />

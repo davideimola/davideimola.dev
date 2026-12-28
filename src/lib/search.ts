@@ -72,7 +72,7 @@ const STATIC_PAGES: SearchItem[] = [
     id: "page-newsletter",
     type: "page",
     title: "Newsletter",
-    description: "Once a month, what actually happened: what I found, tried, built and killed.",
+    description: "What actually happened: what I found, tried, built and killed.",
     href: "/newsletter",
   },
   {

@@ -9,7 +9,7 @@ interface SeriesNextProps {
 // The close of a series post: the part that comes next. Once it is out the
 // whole card links to it; until then it only says when, and offers the RSS
 // feed, the one channel that really tells a reader the day a post lands (the
-// newsletter is monthly, so it would promise what it does not do).
+// newsletter has no schedule, so it would promise what it does not do).
 export function SeriesNext({ next, total }: SeriesNextProps) {
   const kicker = `NEXT IN THE SERIES · PART ${next.number} OF ${total}`;
   const box = "mt-12 pt-8 border-t border-border";

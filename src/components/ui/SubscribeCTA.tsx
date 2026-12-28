@@ -13,7 +13,7 @@ interface SubscribeCTAProps {
  * reading column, so the pitch and the field stack instead of sitting side by side.
  */
 export function SubscribeCTA({
-  heading = "One email a month",
+  heading = "An email when I have something to say",
   description = "What actually happened: what I found, tried, built and killed.",
   className = "",
 }: SubscribeCTAProps) {

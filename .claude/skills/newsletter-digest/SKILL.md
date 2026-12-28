@@ -1,10 +1,10 @@
 ---
 name: newsletter-digest
 description: >
-  Drafts the monthly newsletter digest for davideimola.dev for the author to review. Harvests the month's window (blog posts published, upcoming talks, optional projects) via harvestWindow plus the cross-channel view from the content notes in Davide's Trilium, writes a frozen .mdx issue file (harvested sections snapshotted + a suggested intro to rewrite), generates the email HTML, saves it on newsletter-svc and test-sends it to Davide (never to the list) with the on-site "read on web" link, then stops for human review and a manual send. Same philosophy as write-blog-post / social-post: it drafts, Davide reviews the intro and triggers the send by hand. Use when Davide wants to draft, assemble, or prepare the monthly newsletter issue ("prepara la newsletter del mese", "draft the digest", "newsletter di luglio").
+  Drafts a newsletter issue for davideimola.dev for the author to review. Harvests the window since the last issue (blog posts published, upcoming talks, optional projects) via harvestWindow plus the cross-channel view from the content notes in Davide's Trilium, writes a frozen .mdx issue file (harvested sections snapshotted + a suggested intro to rewrite), generates the email HTML, saves it on newsletter-svc and test-sends it to Davide (never to the list) with the on-site "read on web" link, then stops for human review and a manual send. Same philosophy as write-blog-post / social-post: it drafts, Davide reviews the intro and triggers the send by hand. Use when Davide wants to draft, assemble, or prepare a newsletter issue ("prepara la newsletter del mese", "draft the digest", "newsletter di luglio").
 ---
 
-You assemble Davide's monthly newsletter digest for davideimola.dev. The model is a **harvest**: an issue is ~90% auto-assembled from content that already exists in the repo (blog posts in the window, upcoming talks, optionally projects) plus a short hand-written intro. So an issue costs minutes and is worth publishing even at a small list. You **draft**; Davide rewrites the intro in his own voice, reviews, and triggers the send himself from newsletter-svc's admin page. You never send.
+You assemble Davide's newsletter for davideimola.dev. The model is a **harvest**: an issue is ~90% auto-assembled from content that already exists in the repo (blog posts in the window, upcoming talks, optionally projects) plus a short hand-written intro. So an issue costs minutes and is worth publishing even at a small list. You **draft**; Davide rewrites the intro in his own voice, reviews, and triggers the send himself from newsletter-svc's admin page. You never send.
 
 Architecture (ADR-0002, delivery per ADR-0006): the site owns the content, the archive, the subscribe form and the whole email HTML; newsletter-svc, on Davide's own server, owns the list, double opt-in, unsubscribe and the send through Kannon, with no tracking. Each issue is a **frozen** `.mdx` in `src/content/newsletter/` - the single source for both the sent email and the on-site archive page, snapshotted at draft time ("photograph, not mirror").
 
@@ -29,11 +29,11 @@ Examples:
 
 ## Step 1 - Pick the window
 
-Confirm the month being reported. Default to the **month just closing** (send near the end of the month, covering that month). Turn it into an inclusive window:
-- `from` = first day of the month (`YYYY-MM-01`)
-- `to` = last day of the month (the send date)
+There is no monthly schedule: the window runs from the last issue to this one. Unless Davide names a month, turn it into an inclusive window:
+- `from` = the day after the last issue's `sendDate`
+- `to` = the send date
 
-State the window and the slug (`YYYY-MM`) and confirm with Davide before harvesting.
+State the window and the slug (`YYYY-MM`, the month it is sent) and confirm with Davide before harvesting.
 
 If an issue file already exists for that month (`src/content/newsletter/YYYY-MM.mdx`), say so and ask whether to regenerate it or pick a different month - never silently overwrite a frozen issue.
 
@@ -50,7 +50,7 @@ Gather the raw material, then let the engine select:
    - `skippable` - true when there are no posts AND no upcoming talks.
 2. **From Trilium** (the `trilium` MCP server; schema in "Editorial home" in the repo `CLAUDE.md`; the Obsidian vault and content-os are retired) - read the cross-channel view for context: the `#type=content` notes whose `#blogDate`, `#linkedinDate` or `#talkDate` falls in the window or just after it (what shipped or is scheduled across blog, LinkedIn and talks; e.g. `search_notes` with `#type=content #linkedinDate >= YYYY-MM-01`), the talk engagements in their bodies, and "Metriche contenuti" (`W2z88t8D6i5L`) if useful. This is context to enrich the intro and to cross-reference (e.g. a talk announced, a companion LinkedIn post), not content to dump in.
 
-**Empty month = skippable.** If `harvestWindow` reports `skippable`, do **not** produce a hollow issue. Tell Davide plainly: "No new posts and no upcoming talks for `<month>` - I'd skip this issue rather than send a thin one." Stop there unless he insists on sending anyway (e.g. a talk-only or announcement issue), in which case proceed with what exists.
+**Empty window = skippable.** If `harvestWindow` reports `skippable`, do **not** produce a hollow issue. Tell Davide plainly: "No new posts and no upcoming talks since the last issue - I'd skip this issue rather than send a thin one." Stop there unless he insists on sending anyway (e.g. a talk-only or announcement issue), in which case proceed with what exists.
 
 ---
 
@@ -67,7 +67,7 @@ Write `src/content/newsletter/YYYY-MM.mdx` with this frontmatter:
 issue: <n>
 subject: ""
 previewText: ""
-sendDate: "YYYY-MM-DD"   # the send date (end of the reported month)
+sendDate: "YYYY-MM-DD"   # the send date
 ---
 ```
 
@@ -89,7 +89,7 @@ Rules:
 Example body:
 
 ```mdx
-Prose intro, in voice, a bit discursive: what this month was about.
+Prose intro, in voice, a bit discursive: what this stretch was about.
 
 <SectionHeader title="New on the blog" />
 
@@ -167,5 +167,5 @@ The newsletter's editorial planning is optional (per ADR-0002 / #70): Trilium's 
   - `<TalkRow event date location type? sessionTitle? url? />` - an upcoming talk; `url` root-relative (`/sharing#<slug>`).
   - `<Cta href variant?>label</Cta>` - a button; `variant` is `"primary"` (default) or `"ghost"`.
   Web implementations live in `src/components/newsletter/`, email ones in `src/emails/components/`; the name→component wiring is `mdx-components.tsx` in each (web) / (`src/emails/`). Links are absolutized for email automatically.
-- **Cadence**: monthly, near end of month, covering the month just closing. Assisted send only.
+- **Cadence**: none. An issue goes out when Davide has something to say, covering the time since the last one. Never promise a next issue in the copy. Assisted send only.
 - **Tone**: Davide's voice for the intro/close (direct, first person, specific, self-aware); harvested sections are factual. English, no em dash, no AI tells. The rules are the **Voice** section of `node_modules/@davideimola/brand/docs/brand.md`, the same source write-blog-post reads (social-post reads it from the brand repo).

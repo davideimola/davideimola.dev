@@ -22,10 +22,11 @@ export function SignOff() {
         </p>
       </div>
       <h2 className="m-0 font-sans font-bold text-fg text-[24px] sm:text-[30px] leading-[1.1] tracking-[-0.035em]">
-        Everything I learn, I share. One email a month.
+        Everything I learn, I share. Some of it by email.
       </h2>
       <p className="mt-2.5 mb-5 font-sans text-[16px] sm:text-[18px] leading-[1.55] text-fg-body">
-        What actually happened: what I found, tried, built and killed.
+        What actually happened: what I found, tried, built and killed. Sent when I have something to
+        say.
       </p>
       <SubscribeForm mode="inline" label={null} field="bg" />
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px]">

@@ -34,8 +34,7 @@ function SampleBody() {
   return (
     <>
       <Text style={{ ...prose, margin: "0 0 14px" }}>
-        Welcome to the issue. Once a month, what actually happened: what I found, tried, built and
-        killed.
+        Welcome to the issue. What actually happened: what I found, tried, built and killed.
       </Text>
 
       <SectionHeader title="New on the blog" />
