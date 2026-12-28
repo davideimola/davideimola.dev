@@ -92,7 +92,7 @@ The brand lives in its own repo, **[davideimola/brand](https://github.com/davide
 | `accent` | akane `#C91F37` | `#E0475C` | `fill-accent`, `stroke-accent`, `hover:text-accent` |
 | `tape-bg` / `tape-fg` | ink / paper | chalk / night | used by `Tape` |
 
-**Themes:** light is the default; dark follows `prefers-color-scheme`, and `ThemeToggle` pins a choice per browser (`src/lib/theme.ts`, applied before first paint by an inline script in the root layout). A `dark:` variant exists for the rare asset that cannot use a token. Print is always light.
+**Themes:** every page opens light, whatever the system prefers (ADR-0010); dark is the visitor's pick, made with `ThemeToggle` and kept per browser (`src/lib/theme.ts`, applied before first paint by an inline script in the root layout). A `dark:` variant exists for the rare asset that cannot use a token. Print is always light.
 
 ## Typography
 

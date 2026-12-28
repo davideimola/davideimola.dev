@@ -2,15 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isTheme, resolveTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./theme";
 
 describe("resolveTheme", () => {
-  it("honours an explicit choice over the system preference", () => {
-    expect(resolveTheme("light", true)).toBe("light");
-    expect(resolveTheme("dark", false)).toBe("dark");
-  });
-
-  it("follows the system when the visitor has not chosen", () => {
-    expect(resolveTheme(null, true)).toBe("dark");
-    expect(resolveTheme(undefined, false)).toBe("light");
-    expect(resolveTheme("sepia", false)).toBe("light");
+  it("is dark only when the visitor picked dark", () => {
+    expect(resolveTheme("dark")).toBe("dark");
+    expect(resolveTheme("light")).toBe("light");
+    expect(resolveTheme(null)).toBe("light");
+    expect(resolveTheme("sepia")).toBe("light");
   });
 });
 

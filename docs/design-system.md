@@ -8,7 +8,7 @@ Light, human, precise. Two inks on a paper ground, plenty of white space, a hair
 
 ## Themes
 
-Light is the default. Dark follows `prefers-color-scheme`; `ThemeToggle` pins a choice per browser (`src/lib/theme.ts`, applied before first paint by an inline script). Print is always light.
+Every page opens light, whatever the system prefers (ADR-0010). Dark is the visitor's pick, made with `ThemeToggle` and kept per browser (`src/lib/theme.ts`, applied before first paint by an inline script). Print is always light.
 
 ## Tokens
 

@@ -1,6 +1,6 @@
 # ADR-0004: Rebrand on an external brand package, light first, without the terminal aesthetic
 
-- **Status:** Accepted
+- **Status:** Accepted; the system preference in point 2 is superseded by [ADR-0010](0010-open-light-dark-on-request.md)
 - **Date:** 2026-10-14
 
 ## Context
