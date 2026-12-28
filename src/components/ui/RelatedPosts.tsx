@@ -33,7 +33,10 @@ export function RelatedPosts({ posts }: RelatedPostsProps) {
             <div className="flex items-center gap-2">
               <Badge variant="category">{post.category}</Badge>
             </div>
-            <p className="font-sans text-[17px] font-semibold tracking-[-0.01em] text-fg group-hover:text-accent transition-colors duration-150 line-clamp-2 leading-snug">
+            <p
+              data-post-title=""
+              className="w-fit font-sans text-[17px] font-semibold tracking-[-0.01em] text-fg group-hover:text-accent transition-colors duration-150 line-clamp-2 leading-snug"
+            >
               {post.title}
             </p>
             <p className="font-mono text-[12px] text-fg-subtle mt-auto">

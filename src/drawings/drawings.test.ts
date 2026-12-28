@@ -1,0 +1,54 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { coverSvg } from "./cover-svg";
+import { COVERS } from "./covers";
+import { drawShelf } from "./shelf-layout";
+import { THINGS, type ThingName } from "./things";
+
+const IMAGES = join(process.cwd(), "public/images");
+// Two lines of equal length may come out in either order, depending on how the
+// processor rounds: the same drawing, so the order is not compared.
+const pieces = (svg: string) => svg.split(/(?=<)/).sort();
+const xs = (d: string) =>
+  [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => m.slice(1).map(Number));
+
+describe("covers", () => {
+  for (const [name, scene] of Object.entries(COVERS)) {
+    const svg = coverSvg(scene);
+
+    it(`${name}: the file is what its scene draws`, () => {
+      const file = readFileSync(join(IMAGES, name, "cover.svg"), "utf8");
+      expect(pieces(file).join("") === pieces(svg).join(""), "run pnpm covers").toBe(true);
+    });
+
+    // dev.to crops the PNG to 1000x420: the middle 672 of the 900 rows.
+    it(`${name}: keeps the drawing in the rows dev.to keeps`, () => {
+      const rows = [...svg.matchAll(/ d="([^"]+)"/g)].flatMap((m) => xs(m[1]).map((p) => p[1]));
+      expect(Math.min(...rows)).toBeGreaterThanOrEqual(114);
+      expect(Math.max(...rows)).toBeLessThanOrEqual(786);
+    });
+  }
+
+  it("has a scene for every SVG cover", () => {
+    const files = readdirSync(join(IMAGES, "blog"))
+      .filter((slug) => existsSync(join(IMAGES, "blog", slug, "cover.svg")))
+      .map((slug) => `blog/${slug}`);
+    expect(Object.keys(COVERS)).toEqual(expect.arrayContaining(files));
+  });
+});
+
+describe("shelf things", () => {
+  const names = Object.keys(THINGS) as ThingName[];
+  const drawings = drawShelf(names);
+
+  it("draws every thing, none of them red: red is the one picked up", () => {
+    drawings.forEach((d, i) => {
+      expect(d.strokes.length, names[i]).toBeGreaterThan(0);
+      expect(
+        [...d.strokes, ...d.fills].some((s) => s.tone === "red"),
+        names[i]
+      ).toBe(false);
+    });
+  });
+});

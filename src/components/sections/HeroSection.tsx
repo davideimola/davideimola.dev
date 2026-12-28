@@ -1,22 +1,25 @@
+import Image from "next/image";
+import { EVENTS, eventAttributes } from "../../lib/analytics";
+import { BrushPhoto } from "../ui/BrushPhoto";
 import { ButtonLink } from "../ui/Button";
 import { Marker } from "../ui/Marker";
-import { Photo } from "../ui/Photo";
 import { Tape } from "../ui/Tape";
+
+const PORTRAIT = "/images/davide-about-profile.webp";
 
 interface HeroSectionProps {
   /** The flagship project, named in the lead as the proof of the headline. */
-  flagship?: { title: string; href: string } | null;
+  flagship?: { slug: string; title: string; href: string } | null;
 }
 
 // The home hero (docs/brand.md, "Site"): display headline with the page's one
-// marker on "security", the lead naming the flagship project, one ink button
-// (About is in the NavBar, so the hero does not repeat it), the place in mono,
-// and the portrait on the right in black and white with its tape. What follows
-// is the story the headline promises: BUILDING, WRITING, IN PUBLIC.
+// marker on "security", the lead naming the flagship project, one ink button to
+// what I build and one text link to what I write, and the portrait in black and
+// white, whose colour comes back under the pointer (BrushPhoto).
 export function HeroSection({ flagship }: HeroSectionProps) {
   return (
     <section className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-6 md:pt-14">
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-12 lg:gap-[72px] items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-12 lg:gap-[72px] items-start">
         <div className="flex flex-col gap-7">
           <h1 className="m-0 font-sans font-bold text-fg text-[44px] sm:text-[64px] lg:text-display leading-[0.98] tracking-[-0.045em]">
             I build AI agents for {/* The marked word is the way into the topic's own page. */}
@@ -36,6 +39,10 @@ export function HeroSection({ flagship }: HeroSectionProps) {
                 , and in the open I build{" "}
                 <a
                   href={flagship.href}
+                  {...eventAttributes(EVENTS.flagshipRepo, {
+                    project: flagship.slug,
+                    from: "home",
+                  })}
                   className="text-fg border-b border-fg no-underline hover:text-accent hover:border-accent transition-colors duration-150"
                 >
                   {flagship.title}
@@ -44,22 +51,26 @@ export function HeroSection({ flagship }: HeroSectionProps) {
             )}
             . I write mostly Go, and I share everything I learn.
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <ButtonLink variant="primary" size="lg" href="/blog">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <ButtonLink variant="primary" size="lg" href="/projects">
+              See what I build
+            </ButtonLink>
+            <ButtonLink variant="link" size="lg" href="/blog">
               Read the writing
             </ButtonLink>
-            <span className="font-mono text-meta text-fg-subtle">Verona, Italy · Remote</span>
           </div>
         </div>
 
-        <figure className="relative m-0 lg:mt-1.5 w-full max-w-[340px] min-h-[340px] aspect-[4/5] lg:aspect-auto">
-          <Photo
-            src="/images/davide-about-profile.webp"
+        <figure className="relative m-0 lg:mt-1.5 w-full max-w-[300px] lg:max-w-[340px] aspect-[1020/1464]">
+          <Image
+            src={PORTRAIT}
             alt="Davide at a lectern giving a talk, laptop covered in community stickers"
-            sizes="340px"
+            fill
             priority
-            position="object-[50%_20%]"
+            sizes="340px"
+            className="object-cover object-[50%_20%] grayscale contrast-[1.05]"
           />
+          <BrushPhoto src={PORTRAIT} focusY={0.2} />
           <Tape size="lg" tilt={0} className="absolute -left-3 lg:-left-[26px] bottom-[30px]">
             That&apos;s me, mid-talk
           </Tape>

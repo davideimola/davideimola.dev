@@ -146,7 +146,10 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
               <span className="font-mono text-[13px] text-fg-subtle">
                 Latest · {formatDayMonthYear(featured.date)} · {minutes(featured.readingTime)}
               </span>
-              <span className="font-sans font-bold text-[28px] md:text-[38px] leading-[1.08] tracking-[-0.035em] text-fg group-hover:text-accent transition-colors duration-150">
+              <span
+                data-post-title=""
+                className="w-fit font-sans font-bold text-[28px] md:text-[38px] leading-[1.08] tracking-[-0.035em] text-fg group-hover:text-accent transition-colors duration-150"
+              >
                 {featured.title}
               </span>
               <span className="font-sans text-[17px] md:text-[18px] leading-[1.6] text-fg-muted">
@@ -179,7 +182,10 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
                         className="mb-1"
                       />
                     )}
-                    <span className="font-sans font-bold text-[20px] leading-[1.25] tracking-[-0.02em] text-fg group-hover:text-accent transition-colors duration-150">
+                    <span
+                      data-post-title=""
+                      className="w-fit font-sans font-bold text-[20px] leading-[1.25] tracking-[-0.02em] text-fg group-hover:text-accent transition-colors duration-150"
+                    >
                       {post.title}
                     </span>
                     <span className="font-sans text-[15px] leading-[1.5] text-fg-muted">{why}</span>
@@ -229,7 +235,8 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
                     </span>
                     <span className="flex flex-col gap-1">
                       <span
-                        className={`font-sans font-semibold text-[17px] md:text-[19px] tracking-[-0.015em] group-hover:text-accent transition-colors duration-150 ${
+                        data-post-title=""
+                        className={`w-fit font-sans font-semibold text-[17px] md:text-[19px] tracking-[-0.015em] group-hover:text-accent transition-colors duration-150 ${
                           group.earlier ? "text-fg-muted" : "text-fg"
                         }`}
                       >

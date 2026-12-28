@@ -163,6 +163,33 @@ describe("articleChanged", () => {
     expect(articleChanged({ ...existing, tag_list: ["ai"] }, wanted)).toBe(true);
     expect(articleChanged({ ...existing, published: false }, wanted)).toBe(true);
   });
+
+  describe("cover", () => {
+    const redrawn = toDevtoArticle(post(), null, undefined, "bbbb2222");
+    const proxied = (url: string) =>
+      `https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover/${encodeURIComponent(url)}`;
+    const cover = "https://davideimola.dev/images/blog/my-post/cover.png";
+    const changed = (cover_image: string | null) =>
+      articleChanged({ ...existing, cover_image }, redrawn);
+
+    it("carries its version in the address", () => {
+      expect(redrawn.main_image).toBe(`${cover}?v=bbbb2222`);
+    });
+
+    it("is true when dev.to holds an older drawing", () => {
+      expect(changed(proxied(cover))).toBe(true);
+      expect(changed(proxied(`${cover}?v=aaaa1111`))).toBe(true);
+    });
+
+    it("is false once dev.to holds this one", () => {
+      expect(changed(proxied(`${cover}?v=bbbb2222`))).toBe(false);
+    });
+
+    it("leaves a cover it cannot recognise alone, so the sync never loops", () => {
+      expect(changed(null)).toBe(false);
+      expect(changed("https://dev-to-uploads.s3.amazonaws.com/uploads/articles/x.png")).toBe(false);
+    });
+  });
 });
 
 describe("planSync", () => {
@@ -186,6 +213,17 @@ describe("planSync", () => {
     const old = post({ slug: "old", date: "2023-01-01" });
     const plan = planSync([old], [copy("old", true)], today);
     expect(plan).toEqual([{ action: "update", post: old, id: 3 }]);
+  });
+
+  it("rewrites a copy whose cover was redrawn, once", () => {
+    const p = post({ slug: "old", date: "2023-01-01" });
+    const cover = (v: string) => ({
+      ...copy("old", true),
+      ...toDevtoArticleFields(p),
+      cover_image: encodeURIComponent(toDevtoArticle(p, null, undefined, v).main_image as string),
+    });
+    expect(planSync([p], [cover("1")], today, () => "2")).toHaveLength(1);
+    expect(planSync([p], [cover("2")], today, () => "2")).toEqual([]);
   });
 
   it("leaves an archive draft alone and publishes a due one", () => {

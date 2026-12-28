@@ -46,6 +46,7 @@ export function DrawnCover({ light, dark, alt, className = "" }: DrawnCoverProps
   return (
     <div
       ref={ref}
+      data-cover=""
       role="img"
       aria-label={alt}
       data-drawn={drawn ? "" : undefined}

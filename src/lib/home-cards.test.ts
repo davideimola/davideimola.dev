@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Project, Talk } from "./content";
-import { pickBuildingProject, pickSpokenAt, pickStageTalks, todayKey } from "./home-cards";
+import { pickBuildingProject, pickLatestPosts, pickStageTalks, todayKey } from "./home-cards";
 
 function talk(slug: string, date: string, session?: Partial<NonNullable<Talk["session"]>>): Talk {
   return {
@@ -136,17 +136,25 @@ describe("todayKey", () => {
   });
 });
 
-describe("pickSpokenAt", () => {
-  it("names past conferences with a session once, newest first, without the year", () => {
-    const talks: Talk[] = [
-      { ...talk("g24", "2024-11-13", {}), event: "GoLab 2024" },
-      { ...talk("g23", "2023-11-21", {}), event: "GoLab 2023" },
-      { ...talk("kcd", "2024-06-20", {}), event: "KCD Italy 2024" },
-      { ...talk("future", "2026-12-01", {}), event: "Future Conf 2026" },
-      { ...talk("org", "2025-03-21", {}), event: "Open Source Day 2025", organizer: true },
-      { ...talk("meet", "2025-01-01", {}), event: "A Meetup", type: "Meetup" },
-      { ...talk("nosession", "2025-02-01"), event: "Audience Only 2025" },
-    ];
-    expect(pickSpokenAt(talks, TODAY)).toEqual(["GoLab", "KCD Italy"]);
+describe("pickLatestPosts", () => {
+  const topic = (p: string) => p[0];
+
+  it("gives the last row to the newest post on a topic the others do not cover", () => {
+    expect(pickLatestPosts(["a4", "a3", "b2", "a2", "c1", "c0"], topic, 4)).toEqual([
+      "a4",
+      "a3",
+      "b2",
+      "c1",
+    ]);
+  });
+
+  it("falls back to the next newest, and never invents a row", () => {
+    expect(pickLatestPosts(["a5", "a4", "a3", "a2", "a1"], topic, 4)).toEqual([
+      "a5",
+      "a4",
+      "a3",
+      "a2",
+    ]);
+    expect(pickLatestPosts(["a1"], topic, 4)).toEqual(["a1"]);
   });
 });

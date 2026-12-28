@@ -3,9 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
+import { ObjectShelf, type ShelfItem } from "../../../components/ui/ObjectShelf";
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
-import { getAllProjects } from "../../../lib/content";
+import { drawShelf } from "../../../drawings/shelf-layout";
+import { getAllPosts, getAllProjects } from "../../../lib/content";
 import {
   getAboutNarrative,
   getIdentity,
@@ -37,40 +39,100 @@ export const metadata: Metadata = {
   },
 };
 
+type Thing = Omit<ShelfItem, "drawing">;
+
 // The one thing on this page that is not derived from the CV Record. Hobbies are
 // deliberately outside the story: they are what the page closes with, not a step of
-// it, and framing them that way is what stopped them reading as bolted on.
-const HOBBIES = [
-  { label: "Football", context: "I play futsal and follow Hellas Verona, home games included." },
+// it, and never in the header, where a reader is still finding out what I do.
+const HOBBIES: Thing[] = [
   {
-    label: "BBQ, low and slow",
-    context: "Long cooks, sous vide, underrated cuts. Favourite: skirt steak.",
+    thing: "football",
+    label: "Football",
+    title: "Football",
+    text: "I play futsal and follow Hellas Verona, home games included.",
   },
   {
-    label: "Video games",
-    context: "RPGs and action-adventure. Clair Obscur, Baldur's Gate 3, Zelda.",
+    thing: "kettle",
+    label: "BBQ",
+    title: "BBQ, low and slow",
+    text: "Long cooks, sous vide, underrated cuts. Favourite: skirt steak.",
   },
-  { label: "Pokémon cards", context: "Building the Pokédex in rare and full-art variants." },
   {
-    label: "Tabletop and D&D",
-    context: "Board game collector, playing a campaign, writing one to DM.",
+    thing: "wine",
+    label: "Wine",
+    title: "Wine and spirits",
+    text: "I built an app to remember what I opened and what I thought of it.",
   },
-  { label: "JuJutsu", context: "Hontai Yōshin-ryū. Yellow belt; orange is next." },
-  { label: "Music", context: "From Linkin Park to De André, Eminem to Hans Zimmer." },
-  { label: "Travel", context: "I travel to learn. Japan was a dream; Asia draws me most." },
-  { label: "Film and series", context: "Fantasy and action. Lord of the Rings is untouchable." },
+  {
+    thing: "controller",
+    label: "Games",
+    title: "Video games",
+    text: "RPGs and action-adventure. Clair Obscur, Baldur's Gate 3, Zelda.",
+  },
+  {
+    thing: "d20",
+    label: "D&D",
+    title: "Tabletop and D&D",
+    text: "Board game collector, playing a campaign, writing one to DM.",
+  },
+  {
+    thing: "cards",
+    label: "Cards",
+    title: "Pokémon cards",
+    text: "Building the Pokédex in rare and full-art variants.",
+  },
+  {
+    thing: "comic",
+    label: "Comics & Manga",
+    title: "Comics and manga",
+    text: "Daredevil and Batman, Slam Dunk and One-Punch Man.",
+  },
+  {
+    thing: "clapper",
+    label: "Movies",
+    title: "Movies",
+    text: "Fantasy and action. Lord of the Rings is untouchable.",
+  },
+  {
+    thing: "television",
+    label: "TV Series",
+    title: "TV series",
+    text: "Fantasy and action here too, one more episode at a time.",
+  },
+  {
+    thing: "headphones",
+    label: "Music",
+    title: "Music",
+    text: "From Linkin Park to De André, Eminem to Hans Zimmer.",
+  },
+  {
+    thing: "torii",
+    label: "Travel",
+    title: "Travel",
+    text: "I travel to learn. Japan was a dream; Asia draws me most.",
+  },
+  {
+    thing: "belt",
+    label: "JuJutsu",
+    title: "JuJutsu",
+    text: "Hontai Yōshin-ryū. Yellow belt; orange is next.",
+  },
 ];
+
+/** Things with their drawings: the scenes are looked at here, on the server. */
+const onShelf = (things: Thing[]): ShelfItem[] => {
+  const drawings = drawShelf(things.map((t) => t.thing));
+  return things.map((t, i) => ({ ...t, drawing: drawings[i] }));
+};
 
 const inlineLink = "text-fg border-b border-fg no-underline hover:text-accent hover:border-accent";
 
 function PhaseRow({
   phase,
-  index,
   last,
   started,
 }: {
   phase: ResolvedPhase;
-  index: number;
   last: boolean;
   started: ReactNode;
 }) {
@@ -81,24 +143,15 @@ function PhaseRow({
       }`}
     >
       <div className="flex md:flex-col items-baseline md:items-start gap-3 md:gap-2">
-        {/* Decorative: the order is already carried by the periods. */}
-        <span
-          aria-hidden="true"
-          className={`font-mono font-medium text-[32px] md:text-[40px] leading-none tabular-nums ${
-            phase.current ? "text-fg" : "text-border"
-          }`}
-        >
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <span className="font-mono text-[13px] text-fg-subtle">
+        <span className="font-mono text-[13px] text-fg-subtle md:pt-2.5">
           {phase.current ? phase.period.replace(/Present$/, "today") : phase.period}
         </span>
         <span className="font-sans text-[15px] text-fg-muted">{phase.credits.join(" · ")}</span>
       </div>
       <div className="flex flex-col gap-3">
-        <h2 className="m-0 font-sans font-bold text-[24px] md:text-[30px] tracking-[-0.03em] text-fg">
+        <h3 className="m-0 font-sans font-bold text-[24px] md:text-[30px] tracking-[-0.03em] text-fg">
           {phase.title}
-        </h2>
+        </h3>
         <p className="m-0 font-sans text-[16px] leading-[1.65] text-fg-body">{phase.prose}</p>
         {phase.tools.length > 0 && (
           <span className="font-mono text-[13px] text-fg-subtle">{phase.tools.join(" · ")}</span>
@@ -125,6 +178,39 @@ function PhaseRow({
   );
 }
 
+// A past step as one row of a ruled list, its prose a click away.
+function FoldedPhase({ phase, started }: { phase: ResolvedPhase; started: ReactNode }) {
+  return (
+    <details className="group border-b border-border">
+      <summary className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[240px_minmax(0,1fr)_auto] gap-x-4 md:gap-x-14 gap-y-1 items-baseline py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-fg hover:text-accent transition-colors duration-150">
+        <span className="font-mono text-[13px] text-fg-subtle max-md:col-start-1">
+          {phase.period}
+        </span>
+        <span className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 max-md:col-start-1">
+          <span className="font-sans font-bold text-[21px] md:text-[24px] tracking-[-0.03em]">
+            {phase.title}
+          </span>
+          <span className="font-sans text-[15px] text-fg-muted">{phase.credits.join(" · ")}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="font-mono text-[20px] leading-none max-md:col-start-2 max-md:row-start-1 max-md:row-span-2 max-md:self-center"
+        >
+          <span className="group-open:hidden">+</span>
+          <span className="hidden group-open:inline">−</span>
+        </span>
+      </summary>
+      <div className="md:pl-[296px] pb-7 flex flex-col gap-3">
+        <p className="m-0 font-sans text-[16px] leading-[1.65] text-fg-body">{phase.prose}</p>
+        {phase.tools.length > 0 && (
+          <span className="font-mono text-[13px] text-fg-subtle">{phase.tools.join(" · ")}</span>
+        )}
+        {started}
+      </div>
+    </details>
+  );
+}
+
 function splitLastWord(text: string): [string, string] {
   const i = text.trimEnd().lastIndexOf(" ");
   return i < 0 ? ["", text] : [text.slice(0, i + 1), text.slice(i + 1)];
@@ -141,10 +227,50 @@ export default function AboutPage() {
   const talkCount = getTotalTalkCount();
   const projects = getAllProjects();
 
+  const work: Thing[] = [
+    {
+      thing: "laptop",
+      label: "Work",
+      title: "Work",
+      text: "Tech Lead at RedCarbon, building the AI agents that run on its platform.",
+    },
+    {
+      thing: "containers",
+      label: "Infrastructure",
+      title: "Infrastructure",
+      text: "Pipelines, clusters and dashboards. It is a product, and its users are developers.",
+    },
+    {
+      thing: "feather",
+      label: "Argus",
+      title: "Argus",
+      text: "My open-source AI security review agent, written in Go.",
+    },
+    {
+      thing: "notebook",
+      label: "Writing",
+      title: "Writing",
+      text: `${getAllPosts().length} posts on AI agents, security, Go and what did not work.`,
+    },
+    {
+      thing: "microphone",
+      label: "Talks",
+      title: "Talks",
+      text: `${talkCount} talks and appearances so far.`,
+    },
+    {
+      thing: "community",
+      label: "Community",
+      title: "Community",
+      text: "I co-founded Schrodinger Hat and ran it from 2022 to 2026. Now Verona Devs, in my city.",
+    },
+  ];
+
   const creedIndex = phases.findIndex((p) => p.slug === creed.phase);
-  const split = creedIndex < 0 ? phases.length : creedIndex + 1;
-  const before = phases.slice(0, split);
-  const after = phases.slice(split);
+  // In order: the past steps folded to a row each, today in full.
+  const isPast = (p: ResolvedPhase) => !p.current && p.opened.length === 0;
+  const past = phases.filter(isPast);
+  const now = phases.filter((p) => !isPast(p));
   const creedImage = creedIndex < 0 ? undefined : phases[creedIndex].image;
   const [creedHead, creedLast] = splitLastWord(creed.quote);
 
@@ -184,12 +310,11 @@ export default function AboutPage() {
     );
   };
 
-  const renderPhases = (list: ResolvedPhase[], offset: number) =>
+  const renderPhases = (list: ResolvedPhase[]) =>
     list.map((phase, i) => (
       <PhaseRow
         key={phase.slug}
         phase={phase}
-        index={offset + i}
         last={i === list.length - 1}
         started={startedLine(phase)}
       />
@@ -199,10 +324,10 @@ export default function AboutPage() {
     <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-10 md:pt-12">
       <JsonLd data={PERSON_SCHEMA} />
 
-      <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-10 lg:gap-[72px] items-stretch">
+      <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-10 lg:gap-14 items-center">
         <div className="flex flex-col gap-6">
           <Tape tilt={0}>About</Tape>
-          <h1 className="m-0 font-sans font-bold text-fg text-[42px] sm:text-[56px] lg:text-[72px] leading-[0.98] tracking-[-0.045em]">
+          <h1 className="m-0 font-sans font-bold text-fg text-[42px] sm:text-[56px] lg:text-[64px] leading-[0.98] tracking-[-0.045em]">
             Ten years of pipelines, then the agents that run on them.
           </h1>
           <p className="m-0 font-sans text-[18px] sm:text-[21px] leading-[1.55] text-fg-muted max-w-[640px]">
@@ -216,23 +341,20 @@ export default function AboutPage() {
             </Link>
           </div>
         </div>
-        {/* The portrait stretches to the height of the text beside it. */}
-        <figure className="relative m-0 lg:mt-1 w-full max-w-[360px] min-h-[320px] lg:min-h-[380px] aspect-[4/5] lg:aspect-auto">
-          <Photo
-            src="/images/davide-about-profile.webp"
-            alt="Davide at a lectern, laptop covered in community stickers"
-            sizes="360px"
-            priority
-            position="object-[50%_18%]"
-          />
-        </figure>
+        <ObjectShelf items={onShelf(work)} />
       </header>
-
-      <div className="h-px bg-rule mt-12 md:mt-14" />
 
       {/* The trajectory is the page: each step's prose, what it left behind,
           set going and opened, all from the CV Record. */}
-      <section className="pt-2 flex flex-col">{renderPhases(before, 0)}</section>
+      <section className="mt-12 md:mt-14 pt-8 border-t border-rule flex flex-col">
+        <h2 className="m-0 pb-4 border-b border-rule font-sans font-bold text-fg text-[28px] md:text-h2 tracking-[-0.03em]">
+          How I got here
+        </h2>
+        {past.map((phase) => (
+          <FoldedPhase key={phase.slug} phase={phase} started={startedLine(phase)} />
+        ))}
+        {renderPhases(now)}
+      </section>
 
       {creedIndex >= 0 && (
         <section className="mt-2 py-10 border-t border-b border-rule grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-8 lg:gap-14 items-center">
@@ -263,16 +385,18 @@ export default function AboutPage() {
         </section>
       )}
 
-      {after.length > 0 && (
-        <section className="flex flex-col">{renderPhases(after, before.length)}</section>
-      )}
-
-      <section className="py-10 md:pb-12 border-t border-rule grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-6 md:gap-14">
-        <div className="flex flex-col items-start gap-3.5">
+      <section className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-8 lg:gap-14 items-center">
+        <div className="flex flex-col items-start gap-4">
           <Tape tilt={1}>Off the clock</Tape>
-          <p className="m-0 font-sans text-[15px] leading-[1.55] text-fg-muted">
-            Outside the story, because they are not part of the job. What I'm up to this month,
-            reading included, lives on{" "}
+          <h2 className="m-0 font-sans font-bold text-fg text-[28px] md:text-h2 leading-[1.15] tracking-[-0.03em]">
+            Pick one and break the ice
+          </h2>
+          <p className="m-0 max-w-[460px] font-sans text-[17px] md:text-[18px] leading-[1.55] text-fg-body">
+            To trust someone, I think you have to know them outside work too. So here are some of my
+            hobbies: any of them is a good way to start talking to me.
+          </p>
+          <p className="m-0 max-w-[460px] font-sans text-[16px] leading-[1.55] text-fg-muted">
+            What I'm up to this month, reading included, lives on{" "}
             <Link href="/now" className={inlineLink}>
               now
             </Link>
@@ -283,16 +407,7 @@ export default function AboutPage() {
             .
           </p>
         </div>
-        <ul className="m-0 p-0 list-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-9 gap-y-[22px]">
-          {HOBBIES.map((hobby) => (
-            <li key={hobby.label} className="flex flex-col gap-1">
-              <span className="font-sans font-bold text-[17px] text-fg">{hobby.label}</span>
-              <span className="font-sans text-[14px] leading-[1.45] text-fg-muted">
-                {hobby.context}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <ObjectShelf items={onShelf(HOBBIES)} />
       </section>
 
       <p className="m-0 pt-6 border-t border-border font-sans text-[16px] text-fg-muted">

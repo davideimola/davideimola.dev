@@ -1,77 +1,74 @@
-import type { TopicCount } from "../../lib/blog-index";
-import type { BlogPost } from "../../lib/content";
-import { formatDayMonthYear } from "../../lib/dates";
-import { TOPICS, topicOf } from "../../lib/topics";
-import { PostCover } from "../ui/PostCover";
-import { HomeBand } from "./HomeBand";
+"use client";
 
-interface WritingSectionProps {
-  /** The latest posts, newest first, as many as the block shows. */
-  posts: BlogPost[];
-  /** Every post's topic with its count, the same row /blog filters by. */
-  topics: TopicCount[];
-  total: number;
+// WRITING on the home. The list drives the pile: point at (or focus) a title
+// and its cover comes to the top. The list alone still does the whole job.
+import { useState } from "react";
+import { ButtonLink } from "../ui/Button";
+import { PaperStack } from "../ui/PaperStack";
+import { Tape } from "../ui/Tape";
+import { HOME_H2, HOME_ROW, HOME_ROW_META, HOME_ROW_TITLE, HOME_SECTION } from "./home-styles";
+
+export interface WritingRow {
+  slug: string;
+  title: string;
+  cover: string;
+  meta: string;
 }
 
-const label = (post: BlogPost) => TOPICS.find((t) => t.slug === topicOf(post))?.label;
-
-// WRITING: the latest posts as the ruled rows of /blog (date, title, topic,
-// cover), so they read as articles at a glance. The three topics sit above
-// the rows as links into /blog, each with its count.
-export function WritingSection({ posts, topics, total }: WritingSectionProps) {
+export function WritingSection({ posts, total }: { posts: WritingRow[]; total: number }) {
+  const [active, setActive] = useState(0);
   return (
-    <HomeBand
-      tape="Writing"
-      tilt={0}
-      title="Notes from the work"
-      more={{ label: `All ${total} posts`, href: "/blog" }}
-    >
-      <div className="flex flex-col gap-4">
-        <nav
-          aria-label="Topics"
-          className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[13px] text-fg-subtle"
-        >
-          {topics.map((topic) => (
-            <a
-              key={topic.slug}
-              href={`/blog?topic=${topic.slug}`}
-              className="text-fg-muted no-underline hover:text-accent transition-colors duration-150"
-            >
-              {topic.label} <span className="text-fg-subtle">{topic.count}</span>
-            </a>
-          ))}
-        </nav>
-        <ul className="m-0 p-0 list-none border-t border-fg">
-          {posts.map((post) => (
-            <li key={post.slug} className="border-b border-border">
-              <a
-                href={`/blog/${post.slug}`}
-                className="group grid grid-cols-1 md:grid-cols-[112px_minmax(0,1fr)_160px] gap-x-5 gap-y-1 items-center py-3.5 md:py-4 no-underline"
-              >
-                <span className="font-mono text-[13px] text-fg-subtle">
-                  {formatDayMonthYear(post.date)}
-                </span>
-                <span className="flex flex-col gap-1 min-w-0">
-                  <span className="font-sans font-semibold text-[18px] md:text-[20px] leading-[1.3] tracking-[-0.015em] text-fg group-hover:text-accent transition-colors duration-150">
-                    {post.title}
+    <section className={HOME_SECTION}>
+      <div className="border-t border-rule pt-7 flex flex-col gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col items-start gap-4">
+            <Tape tilt={0}>Writing</Tape>
+            <h2 className={HOME_H2}>Latest posts</h2>
+          </div>
+          <ButtonLink variant="link" href="/blog">
+            All {total} posts
+          </ButtonLink>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-x-12 gap-y-7 items-center">
+          <ul className="m-0 p-0 w-full list-none border-t border-rule">
+            {posts.map((p, i) => (
+              <li key={p.slug} className="border-b border-border">
+                <a
+                  href={`/blog/${p.slug}`}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
+                  onFocus={() => setActive(i)}
+                  className={HOME_ROW}
+                >
+                  <span data-post-title="" className={`w-fit ${HOME_ROW_TITLE}`}>
+                    {p.title}
                   </span>
-                  <span className="font-mono text-[12px] text-fg-subtle">
-                    {label(post)} · {post.readingTime.replace(" read", "")}
-                  </span>
-                </span>
-                {post.heroImage && (
-                  <PostCover
-                    src={post.heroImage}
-                    alt=""
-                    sizes="160px"
-                    className="hidden md:block"
-                  />
-                )}
-              </a>
-            </li>
-          ))}
-        </ul>
+                  <span className={HOME_ROW_META}>{p.meta}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={`/blog/${posts[active].slug}`}
+            tabIndex={-1}
+            aria-label={`Open ${posts[active].title}`}
+            onClick={(e) => {
+              // On touch the pile is leafed through with a tap; the list opens posts.
+              if (!matchMedia("(hover: hover)").matches) {
+                e.preventDefault();
+                setActive((active + 1) % posts.length);
+              }
+            }}
+            className="block max-lg:order-first"
+            data-cover-for={`/blog/${posts[active].slug}`}
+          >
+            <PaperStack
+              covers={posts.map((p) => p.cover)}
+              active={active}
+              className="w-[95%] aspect-video"
+            />
+          </a>
+        </div>
       </div>
-    </HomeBand>
+    </section>
   );
 }

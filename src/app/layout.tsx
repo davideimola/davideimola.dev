@@ -2,6 +2,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Barlow_Condensed, IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
 import { UmamiAnalytics } from "@/components/analytics/UmamiAnalytics";
+import { POST_TRANSITION_SCRIPT } from "@/components/layout/PostTransition";
 import { HOME_OG_IMAGE, OG_SIZE } from "@/lib/og-url";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -82,7 +83,7 @@ export default function RootLayout({
       <head>
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant string from src/lib/theme.ts, no user input
-          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + POST_TRANSITION_SCRIPT }}
         />
         {/* Without JavaScript the marker never hears it scrolled into view:
             show it drawn instead of leaving the page without its one red gesture. */}
