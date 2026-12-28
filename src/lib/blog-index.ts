@@ -2,6 +2,7 @@
 // grouped by year, and the START HERE picks.
 // Import-free apart from types, so the client list can use it.
 import type { BlogPost } from "./content";
+import type { ResolvedSeries } from "./series";
 import { TOPICS, type TopicSlug, topicOf } from "./topics";
 
 type PostLike = Pick<BlogPost, "slug" | "tags" | "category" | "date">;
@@ -53,6 +54,17 @@ export function archiveByYear<T extends PostLike>(posts: T[], recentYears = 3): 
   const older = posts.filter((p) => !recent.has(new Date(p.date).getFullYear()));
   if (older.length > 0) groups.push({ label: "Earlier", earlier: true, posts: older });
   return groups;
+}
+
+/**
+ * The series a reader can follow right now: at least one part is out and at
+ * least one is still to come. A finished series leaves the top of /blog by
+ * itself, and one with nothing published yet does not show.
+ */
+export function seriesInProgress(series: ResolvedSeries[]): ResolvedSeries[] {
+  return series.filter(
+    ({ parts }) => parts.some((part) => part.slug) && parts.some((part) => !part.slug)
+  );
 }
 
 /** A tag as the slug the ?tag= filter uses. */
