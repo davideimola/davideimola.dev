@@ -371,10 +371,14 @@ export default function AboutPage() {
         <div className="flex flex-col items-start gap-4">
           <Tape tilt={1}>Off the clock</Tape>
           <h2 className="m-0 font-sans font-bold text-fg text-[28px] md:text-h2 leading-[1.15] tracking-[-0.03em]">
-            When the laptop is closed
+            Pick one and break the ice
           </h2>
           <p className="m-0 max-w-[460px] font-sans text-[17px] md:text-[18px] leading-[1.55] text-fg-body">
-            None of this is part of the job. What I'm up to this month, reading included, lives on{" "}
+            To trust someone, I think you have to know them outside work too. So here are some of my
+            hobbies: any of them is a good way to start talking to me.
+          </p>
+          <p className="m-0 max-w-[460px] font-sans text-[16px] leading-[1.55] text-fg-muted">
+            What I'm up to this month, reading included, lives on{" "}
             <Link href="/now" className={inlineLink}>
               now
             </Link>
