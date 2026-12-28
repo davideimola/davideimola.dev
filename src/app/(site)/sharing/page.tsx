@@ -3,10 +3,12 @@ import { type EventRow, OrganisedEvents } from "../../../components/sections/Org
 import { ButtonLink } from "../../../components/ui/Button";
 import { CopyButton } from "../../../components/ui/CopyButton";
 import { DisclosureRow } from "../../../components/ui/DisclosureRow";
+import { DrawnThing } from "../../../components/ui/DrawnThing";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
+import { drawRoom, ROOM } from "../../../drawings/room";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import { getAllHosts, getAllTalks, type Talk } from "../../../lib/content";
 import { formatDayMonth, formatMonthYear } from "../../../lib/dates";
@@ -25,6 +27,7 @@ import {
   sessionsByYear,
   sharingStats,
   splitRecentYears,
+  stageSessions,
   stageTitle,
   type YearRows,
 } from "../../../lib/sharing";
@@ -156,44 +159,59 @@ function Material({ talk, today }: { talk: Talk; today: Date }) {
   );
 }
 
-// The first column of both ruled indexes: the year once per group, and the
-// day on every row, so a long year still says when each thing happened.
-// Inline on phones ("2024 · 14 Oct"), stacked from md up.
-function When({ year, date }: { year: string | null; date: string }) {
+// One session, ruled. The first column leads with the year once per group (or
+// "Next"), and has the day on every row, so a long year still says when each
+// thing happened. Inline on phones ("2024 · 14 Oct"), stacked from md up.
+function StageRow({
+  talk,
+  today,
+  lead,
+  date,
+}: {
+  talk: Talk;
+  today: Date;
+  lead: string | null;
+  date: string;
+}) {
   return (
-    <span className="flex md:flex-col items-baseline md:items-start gap-x-2.5 gap-y-0.5">
-      {year && (
-        <span className="font-sans font-bold text-[22px] tracking-[-0.03em] text-fg">{year}</span>
-      )}
-      <span className="font-mono text-[13px] text-fg-subtle">{formatDayMonth(date)}</span>
-    </span>
+    <div
+      id={talk.slug}
+      className="scroll-mt-28 grid grid-cols-1 md:grid-cols-[96px_minmax(0,1fr)_220px_150px] lg:grid-cols-[96px_minmax(0,1fr)_260px_150px] gap-x-6 gap-y-1.5 py-5 border-b border-border items-baseline"
+    >
+      <span className="flex md:flex-col items-baseline md:items-start gap-x-2.5 gap-y-0.5">
+        {lead && (
+          <span className="font-sans font-bold text-[22px] tracking-[-0.03em] text-fg">{lead}</span>
+        )}
+        <span className="font-mono text-[13px] text-fg-subtle">{date}</span>
+      </span>
+      <span className="flex flex-col gap-1">
+        <span className="font-sans font-semibold text-[18px] md:text-[20px] leading-[1.3] tracking-[-0.015em] text-fg">
+          {stageTitle(talk)}
+        </span>
+        <span className="font-sans text-[15px] text-fg-subtle">{sessionDetail(talk)}</span>
+      </span>
+      <span className="font-sans text-[16px] text-fg-muted">
+        {eventName(talk.event)} · {city(talk.location)}
+      </span>
+      <span className="font-mono text-[14px]">
+        <Material talk={talk} today={today} />
+      </span>
+    </div>
   );
 }
 
-// The On stage rows of some years, ruled, the year once per group.
+// The On stage rows of some years, the year once per group.
 function StageYears({ groups, today }: { groups: YearRows[]; today: Date }) {
   return groups.map((group) => (
     <div key={group.year} className="border-t md:border-t-0 border-rule">
       {group.talks.map((talk, i) => (
-        <div
+        <StageRow
           key={talk.slug}
-          id={talk.slug}
-          className="scroll-mt-28 grid grid-cols-1 md:grid-cols-[96px_minmax(0,1fr)_220px_150px] lg:grid-cols-[96px_minmax(0,1fr)_260px_150px] gap-x-6 gap-y-1.5 py-5 border-b border-border items-baseline"
-        >
-          <When year={i === 0 ? group.year : null} date={talk.date} />
-          <span className="flex flex-col gap-1">
-            <span className="font-sans font-semibold text-[18px] md:text-[20px] leading-[1.3] tracking-[-0.015em] text-fg">
-              {stageTitle(talk)}
-            </span>
-            <span className="font-sans text-[15px] text-fg-subtle">{sessionDetail(talk)}</span>
-          </span>
-          <span className="font-sans text-[16px] text-fg-muted">
-            {eventName(talk.event)} · {city(talk.location)}
-          </span>
-          <span className="font-mono text-[14px]">
-            <Material talk={talk} today={today} />
-          </span>
-        </div>
+          talk={talk}
+          today={today}
+          lead={i === 0 ? group.year : null}
+          date={formatDayMonth(talk.date)}
+        />
       ))}
     </div>
   ));
@@ -230,7 +248,11 @@ export default function SharingPage() {
   const allTalks = getAllTalks();
   const today = new Date();
   const stats = sharingStats(allTalks);
-  const years = sessionsByYear(allTalks);
+  // What is ahead is its own list, so the index opens on a talk already given.
+  const next = stageSessions(allTalks)
+    .filter((t) => isUpcoming(t, today))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const years = sessionsByYear(allTalks.filter((t) => !isUpcoming(t, today)));
   const chats = interviews(allTalks);
   const stage = splitRecentYears(years, today);
   const organised = splitRecentYears(organisedByYear(allTalks), today);
@@ -296,18 +318,11 @@ export default function SharingPage() {
     })),
   };
 
-  const STATS = [
-    { label: "talks on stage", value: stats.onStage },
-    { label: "events organised", value: stats.organised },
-    { label: "interviews and streams", value: stats.interviews },
-    { label: "since", value: stats.since ?? "" },
-  ];
-
   return (
     <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-10 md:pt-16">
       <JsonLd data={talksSchema} />
 
-      <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-10 lg:gap-[72px] items-end">
+      <header className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px] gap-10 lg:gap-14 items-center">
         <div className="flex flex-col gap-6">
           <Tape tilt={0} size="lg">
             Talks &amp; events
@@ -334,16 +349,14 @@ export default function SharingPage() {
             </ButtonLink>
           </div>
         </div>
-        <dl className="m-0 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-rule pt-[22px]">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="flex flex-col-reverse justify-end gap-0.5">
-              <dt className="font-mono text-[13px] text-fg-subtle">{stat.label}</dt>
-              <dd className="m-0 font-sans font-bold text-[40px] lg:text-[44px] leading-none tracking-[-0.04em] text-fg">
-                {stat.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {/* The numbers are the room: a chair for every talk, so it fills by itself. */}
+        <figure className="m-0 flex flex-col gap-3">
+          <DrawnThing drawing={drawRoom(stats.onStage)} size={ROOM} className="w-full h-auto" />
+          <figcaption className="font-mono text-[13px] leading-[1.6] text-fg-subtle">
+            A chair for every talk since {stats.since}: {stats.onStage} so far. Plus{" "}
+            {stats.organised} events organised.
+          </figcaption>
+        </figure>
       </header>
 
       {/* On stage: a ruled index by year instead of an itinerary line. */}
@@ -352,6 +365,19 @@ export default function SharingPage() {
           Talks and workshops, newest first. Slides and recordings where they exist.
         </Side>
         <div className="flex flex-col min-w-0">
+          {next.length > 0 && (
+            <div className="mb-10 border-t border-rule">
+              {next.map((talk, i) => (
+                <StageRow
+                  key={talk.slug}
+                  talk={talk}
+                  today={today}
+                  lead={i === 0 ? "Next" : null}
+                  date={`${formatDayMonth(talk.date)} ${talk.date.slice(0, 4)}`}
+                />
+              ))}
+            </div>
+          )}
           <div className="hidden md:grid grid-cols-[96px_minmax(0,1fr)_220px_150px] lg:grid-cols-[96px_minmax(0,1fr)_260px_150px] gap-6 pb-3 border-b border-rule font-mono text-[13px] text-fg-subtle">
             <span>When</span>
             <span>Session</span>
@@ -482,33 +508,10 @@ export default function SharingPage() {
             <p className="m-0 font-sans text-[17px] md:text-[18px] leading-[1.6] text-fg-body">
               {SHORT_BIO}
             </p>
-            <details className="group">
-              <summary className="cursor-pointer list-none font-mono text-[13px] text-fg">
-                <span className="border-b border-fg hover:text-accent hover:border-accent">
-                  Long bio
-                </span>
-              </summary>
-              <div className="mt-4 flex flex-col gap-3">
-                {LONG_BIO.split("\n\n").map((paragraph) => (
-                  <p
-                    key={paragraph.slice(0, 32)}
-                    className="m-0 font-sans text-[16px] leading-[1.6] text-fg-body"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-                <CopyButton
-                  code={LONG_BIO}
-                  label="Copy the long bio"
-                  copiedLabel="Copied"
-                  className="self-start border border-fg px-3.5 py-2 text-fg hover:text-accent hover:border-accent"
-                />
-              </div>
-            </details>
             <p className="m-0 font-mono text-[13px] text-fg-subtle">Topics: {TOPICS.join(" · ")}</p>
           </div>
           <div className="flex flex-col gap-3.5">
-            <div className="relative w-full h-[180px]">
+            <div className="relative w-full h-[180px] md:h-auto md:flex-1 md:min-h-[180px]">
               <Photo
                 src="/images/davide-speaking-profile.webp"
                 alt="Headshot of Davide Imola"
@@ -524,36 +527,59 @@ export default function SharingPage() {
             >
               Download the headshot
             </a>
+          </div>
+          <div className="md:col-span-2 bg-surface border border-border p-6 md:p-7 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[13px] text-fg-subtle">Long bio</span>
+              <CopyButton
+                code={LONG_BIO}
+                label="Copy"
+                copiedLabel="Copied"
+                className="border border-fg px-3.5 py-2 text-fg hover:text-accent hover:border-accent"
+              />
+            </div>
+            <div className="md:columns-2 md:gap-10">
+              {LONG_BIO.split("\n\n").map((paragraph) => (
+                <p
+                  key={paragraph.slice(0, 32)}
+                  className="m-0 mb-3 last:mb-0 font-sans text-[16px] leading-[1.6] text-fg-body"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </div>
+          <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-[260px_auto_minmax(0,1fr)] gap-x-10 gap-y-5 items-center">
             {/* The lockup shown on the paper it was drawn for, whatever the theme. */}
-            <div className="mt-3 flex flex-col gap-2.5">
-              <div className="border border-border bg-[var(--di-color-paper)] h-[96px] flex items-center justify-center px-6">
-                {/* biome-ignore lint/performance/noImgElement: a downloadable asset shown exactly as served */}
-                <img
-                  src="/brand/lockup.svg"
-                  alt="The Davide Imola lockup: the mark and the wordmark"
-                  className="w-full max-w-[220px] h-auto"
-                />
-              </div>
-              <ul className="m-0 p-0 list-none flex flex-col gap-1">
-                {LOGO_DOWNLOADS.map((d) => (
-                  <li key={d.label} className="flex flex-wrap items-baseline gap-x-3">
-                    <span className="font-sans text-[15px] text-fg-muted">{d.label}</span>
-                    {d.files.map((f) => (
-                      <a
-                        key={f.href}
-                        href={f.href}
-                        download
-                        {...eventAttributes(EVENTS.speakerKitDownload, {
-                          file: `${d.label} ${f.format}`,
-                        })}
-                        className="font-mono text-[13px] text-fg-subtle no-underline hover:text-accent transition-colors duration-150"
-                      >
-                        ↓ {f.format}
-                      </a>
-                    ))}
-                  </li>
-                ))}
-              </ul>
+            <div className="border border-border bg-[var(--di-color-paper)] h-[112px] flex items-center justify-center px-6">
+              {/* biome-ignore lint/performance/noImgElement: a downloadable asset shown exactly as served */}
+              <img
+                src="/brand/lockup.svg"
+                alt="The Davide Imola lockup: the mark and the wordmark"
+                className="w-full max-w-[220px] h-auto"
+              />
+            </div>
+            <ul className="m-0 p-0 list-none flex flex-col gap-1">
+              {LOGO_DOWNLOADS.map((d) => (
+                <li key={d.label} className="flex flex-wrap items-baseline gap-x-3">
+                  <span className="font-sans text-[15px] text-fg-muted">{d.label}</span>
+                  {d.files.map((f) => (
+                    <a
+                      key={f.href}
+                      href={f.href}
+                      download
+                      {...eventAttributes(EVENTS.speakerKitDownload, {
+                        file: `${d.label} ${f.format}`,
+                      })}
+                      className="font-mono text-[13px] text-fg-subtle no-underline hover:text-accent transition-colors duration-150"
+                    >
+                      ↓ {f.format}
+                    </a>
+                  ))}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-col gap-4">
               <p className="m-0 font-mono text-[12px] leading-[1.5] text-fg-subtle">
                 Use as-is,{" "}
                 <a
@@ -582,14 +608,14 @@ export default function SharingPage() {
                 </a>
                 .
               </p>
+              <a
+                href="/contact"
+                {...eventAttributes(EVENTS.speakingInvite, { from: "speaker-kit" })}
+                className="bg-fg text-bg px-5 py-3.5 font-sans font-semibold text-[16px] text-center no-underline hover:bg-fg-body transition-colors duration-150"
+              >
+                Invite me to speak
+              </a>
             </div>
-            <a
-              href="/contact"
-              {...eventAttributes(EVENTS.speakingInvite, { from: "speaker-kit" })}
-              className="mt-1 bg-fg text-bg px-5 py-3.5 font-sans font-semibold text-[16px] text-center no-underline hover:bg-fg-body transition-colors duration-150"
-            >
-              Invite me to speak
-            </a>
           </div>
         </div>
       </section>

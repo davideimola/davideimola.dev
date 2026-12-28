@@ -5,6 +5,7 @@ import { getAllProjects } from "../lib/content";
 import { coverSvg } from "./cover-svg";
 import { COVERS } from "./covers";
 import { drawProject, PROJECT_BOX } from "./project-things";
+import { drawRoom, ROOM, seats } from "./room";
 import { drawShelf } from "./shelf-layout";
 import { THINGS, type ThingName } from "./things";
 
@@ -69,5 +70,18 @@ describe("project things", () => {
       const at = lines.flatMap((l) => xs(l.d).flat());
       expect(Math.min(...at)).toBeGreaterThanOrEqual(0);
       expect(Math.max(...at)).toBeLessThanOrEqual(PROJECT_BOX);
+    });
+});
+
+describe("the room on /sharing", () => {
+  for (const n of [1, 12, 13, 30, 70])
+    it(`seats ${n} and stays in its box`, () => {
+      expect(new Set(seats(n).map(String)).size).toBe(n);
+      const at = drawRoom(n).strokes.flatMap((l) => xs(l.d));
+      const [x, y] = [at.map((p) => p[0]), at.map((p) => p[1])];
+      expect(Math.min(...x)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...x)).toBeLessThanOrEqual(ROOM.width);
+      expect(Math.min(...y)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...y)).toBeLessThanOrEqual(ROOM.height);
     });
 });

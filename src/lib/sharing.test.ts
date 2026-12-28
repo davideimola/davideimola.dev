@@ -187,7 +187,7 @@ describe("MC of someone else's event", () => {
   });
 
   it("is named by the role", () => {
-    expect(stageTitle(mc)).toBe("Master of ceremonies");
+    expect(stageTitle(mc)).toBe("Master of Ceremonies");
     expect(sessionDetail(mc)).toBe("MC");
     expect(stageTitle(t("s", "2024-01-01", { session }))).toBe("S");
   });
