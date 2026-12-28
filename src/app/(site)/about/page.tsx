@@ -262,7 +262,7 @@ export default function AboutPage() {
       thing: "community",
       label: "Community",
       title: "Community",
-      text: "I co-founded Verona Devs, for the developers of the city I live in.",
+      text: "I co-founded Schrodinger Hat and ran it from 2022 to 2026. Now Verona Devs, in my city.",
     },
   ];
 
