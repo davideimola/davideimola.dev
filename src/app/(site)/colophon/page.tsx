@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { DrawnThing } from "../../../components/ui/DrawnThing";
 import { Marker } from "../../../components/ui/Marker";
 import { type RuledRow, RuledRows } from "../../../components/ui/RuledRows";
 import { Tape } from "../../../components/ui/Tape";
+import { drawSteps, STEP } from "../../../drawings/steps";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 
 const DESCRIPTION = "The type, the drawings and the code behind these pages.";
@@ -27,6 +29,31 @@ export const metadata: Metadata = {
   },
 };
 
+const caption = "mt-3 font-mono text-[13px] leading-[1.5] text-fg-subtle";
+
+/** The same headphones twice: as they are built, and as they are drawn. */
+function Steps() {
+  const { built, drawn } = drawSteps();
+  return (
+    <div className="my-7 grid grid-cols-2 gap-5 sm:gap-10 max-w-[560px]">
+      <figure className="m-0">
+        <svg
+          aria-hidden="true"
+          viewBox={`0 0 ${STEP.width} ${STEP.height}`}
+          className="block w-full h-auto overflow-visible"
+        >
+          <path d={built} className="fill-none stroke-fg-subtle" strokeWidth={0.6} />
+        </svg>
+        <figcaption className={caption}>What is built</figcaption>
+      </figure>
+      <figure className="m-0">
+        <DrawnThing drawing={drawn} size={STEP} className="w-full h-auto" />
+        <figcaption className={caption}>What is drawn</figcaption>
+      </figure>
+    </div>
+  );
+}
+
 // Hand-written, like /uses. Every claim here is something the repo does, so
 // change it when the stack changes.
 const ROWS: RuledRow[] = [
@@ -48,7 +75,22 @@ const ROWS: RuledRow[] = [
   },
   {
     label: "Drawings",
-    body: "Every post cover is a thing built in three dimensions and drawn in the mark's stroke: ink on paper, round ends, exactly one red detail. Each one draws itself the first time it scrolls into view, and has a night twin for the dark theme. On the about page you can pick the things up: three.js loads only after the drawing is done.",
+    body: (
+      <>
+        <p>
+          The post covers, the desk on <a href="/uses">the uses page</a>, the envelope on{" "}
+          <a href="/newsletter">the newsletter</a>: each is a thing built in three dimensions, then
+          drawn in the mark's stroke, ink on paper with round ends. The pen keeps only the lines you
+          can see.
+        </p>
+        <Steps />
+        <p>
+          A cover has exactly one red detail and a night twin for the dark theme. Every drawing
+          draws itself the first time it scrolls into view. On <a href="/about">the about page</a>{" "}
+          you can pick the things up: three.js loads only after the drawing is done.
+        </p>
+      </>
+    ),
   },
   {
     label: "Motion",
