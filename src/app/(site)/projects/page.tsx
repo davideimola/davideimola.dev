@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 import { ArgusEyes } from "../../../components/ui/ArgusEyes";
 import { ButtonLink } from "../../../components/ui/Button";
 import { DrawnCover } from "../../../components/ui/DrawnCover";
+import { DrawnThing } from "../../../components/ui/DrawnThing";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape, type TapeTilt } from "../../../components/ui/Tape";
+import { drawProject, PROJECT_BOX } from "../../../drawings/project-things";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import type { Project } from "../../../lib/content";
 import { getAllProjects, getOssContributions, getPostBySlug } from "../../../lib/content";
@@ -58,6 +60,7 @@ function Group({ tape, tilt, children }: { tape: string; tilt: TapeTilt; childre
 function ProjectRow({ project, last }: { project: Project; last: boolean }) {
   const href = hrefOf(project);
   const Row = href ? "a" : "div";
+  const drawing = drawProject(project.slug);
   return (
     <Row
       {...(href
@@ -65,10 +68,13 @@ function ProjectRow({ project, last }: { project: Project; last: boolean }) {
           ? { href }
           : { href, target: "_blank", rel: "noopener noreferrer" }
         : {})}
-      className={`group grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-x-8 gap-y-1.5 py-[22px] border-t border-border items-baseline no-underline ${
+      className={`group grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[96px_200px_minmax(0,1fr)] gap-x-5 md:gap-x-7 gap-y-1.5 py-[22px] border-t border-border md:items-center no-underline ${
         last ? "border-b" : ""
       }`}
     >
+      <span className="row-span-2 md:row-span-1">
+        {drawing && <DrawnThing drawing={drawing} size={PROJECT_BOX} className="w-full h-auto" />}
+      </span>
       <span
         className={`font-sans font-bold text-[24px] md:text-[28px] tracking-[-0.03em] text-fg ${
           href ? "group-hover:text-accent transition-colors duration-150" : ""
