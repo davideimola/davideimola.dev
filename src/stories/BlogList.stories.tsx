@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, within } from "storybook/test";
 import { BlogList } from "../components/sections/BlogList";
 import { topicCounts } from "../lib/blog-index";
 
@@ -55,7 +56,57 @@ export const Default: Story = {
     startHere: [{ post: mockPosts[0], why: "Where to begin." }],
   },
   parameters: {
-    nextjs: { navigation: { searchParams: {} } },
+    nextjs: { navigation: { query: {} } },
+  },
+};
+
+const part = (number: number, slug: string | null, date: string) => ({
+  number,
+  title: `Part ${number}`,
+  short: `What part ${number} is about`,
+  date,
+  slug,
+});
+
+export const WithSeriesInProgress: Story = {
+  args: {
+    ...Default.args,
+    series: [
+      {
+        slug: "a-series",
+        title: "A series in progress",
+        parts: [
+          part(1, mockPosts[0].slug, "2024-03-15"),
+          part(2, mockPosts[1].slug, "2025-03-10"),
+          part(3, null, "2027-01-14"),
+          part(4, null, "2027-01-28"),
+        ],
+      },
+    ],
+  },
+  parameters: {
+    nextjs: { navigation: { query: {} } },
+  },
+  play: async ({ canvas }) => {
+    // One line for the series: its parts are already on the page.
+    await expect(canvas.getByRole("link", { name: "A series in progress" })).toBeVisible();
+    await expect(canvas.getByText("2 of 4 out · next 14 Jan")).toBeVisible();
+    // The latest post is the feature, not the first row of the archive too.
+    const archive = within(canvas.getByRole("region", { name: "Archive" }));
+    await expect(archive.queryByText(mockPosts[0].title)).toBeNull();
+    await expect(archive.getByText(mockPosts[1].title)).toBeVisible();
+  },
+};
+
+export const FilteredBySeries: Story = {
+  args: WithSeriesInProgress.args,
+  parameters: {
+    nextjs: { navigation: { query: { series: "a-series" } } },
+  },
+  play: async ({ canvas }) => {
+    const upcoming = within(canvas.getByRole("region", { name: "Still to come" }));
+    await expect(upcoming.getAllByRole("listitem")).toHaveLength(2);
+    await expect(upcoming.getByText("Part 3 of 4 · 14 Jan 2027")).toBeVisible();
   },
 };
 
@@ -66,7 +117,7 @@ export const FilteredByTag: Story = {
     startHere: [{ post: mockPosts[0], why: "Where to begin." }],
   },
   parameters: {
-    nextjs: { navigation: { searchParams: { tag: "security" } } },
+    nextjs: { navigation: { query: { tag: "security" } } },
   },
 };
 
@@ -77,7 +128,7 @@ export const FilteredByTopic: Story = {
     startHere: [{ post: mockPosts[0], why: "Where to begin." }],
   },
   parameters: {
-    nextjs: { navigation: { searchParams: { topic: "ai-security" } } },
+    nextjs: { navigation: { query: { topic: "ai-security" } } },
   },
 };
 
@@ -88,7 +139,7 @@ export const FilteredByCategory: Story = {
     startHere: [{ post: mockPosts[0], why: "Where to begin." }],
   },
   parameters: {
-    nextjs: { navigation: { searchParams: { category: "Technical" } } },
+    nextjs: { navigation: { query: { category: "Technical" } } },
   },
 };
 
@@ -99,6 +150,6 @@ export const NoResults: Story = {
     startHere: [{ post: mockPosts[0], why: "Where to begin." }],
   },
   parameters: {
-    nextjs: { navigation: { searchParams: { tag: "typescript" } } },
+    nextjs: { navigation: { query: { tag: "typescript" } } },
   },
 };

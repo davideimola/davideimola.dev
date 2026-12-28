@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveByYear, topicCounts } from "./blog-index";
+import { archiveByYear, seriesInProgress, topicCounts } from "./blog-index";
 
 const p = (slug: string, date: string, tags: string[] = [], category = "Technical") => ({
   slug,
@@ -42,5 +42,28 @@ describe("archiveByYear", () => {
 
   it("has no Earlier group when there is nothing older", () => {
     expect(archiveByYear([p("a", "2026-01-01")]).map((g) => g.label)).toEqual(["2026"]);
+  });
+});
+
+describe("seriesInProgress", () => {
+  const series = (slug: string, ...posts: (string | null)[]) => ({
+    slug,
+    title: slug,
+    parts: posts.map((post, i) => ({
+      number: i + 1,
+      title: "t",
+      short: "s",
+      date: "2027-01-14",
+      slug: post,
+    })),
+  });
+
+  it("keeps a series with parts both out and to come, and drops the others", () => {
+    const all = [
+      series("running", "one", null),
+      series("finished", "one", "two"),
+      series("not-started", null, null),
+    ];
+    expect(seriesInProgress(all).map((s) => s.slug)).toEqual(["running"]);
   });
 });

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { archiveByYear, type TopicCount, tagSlug } from "../../lib/blog-index";
+import { archiveByYear, seriesInProgress, type TopicCount, tagSlug } from "../../lib/blog-index";
 import type { BlogPost } from "../../lib/content";
 import { formatDayMonth, formatDayMonthYear } from "../../lib/dates";
 import type { ResolvedSeries } from "../../lib/series";
 import { topicOf } from "../../lib/topics";
 import { PostCover } from "../ui/PostCover";
 import { Tape } from "../ui/Tape";
+import { SeriesLine, SeriesUpcoming } from "./SeriesInProgress";
 
 export interface StartHerePick {
   post: BlogPost;
@@ -42,7 +43,8 @@ function minutes(readingTime: string): string {
 
 // /blog below its header: one filter row (the three editorial topics, the
 // same ones the home WRITING block links to), then (unfiltered) the latest post
-// as a feature and the START HERE picks, then the archive by year. Filters
+// as a feature, the series in progress and the START HERE picks, then the
+// archive by year (without the post already featured above it). Filters
 // live in the URL so they can be shared: ?topic= from the row, ?tag= from the
 // tags on a post page, ?series= from a series post's header, and ?category=
 // still honoured for old links. A tag, a series or a category gets a line of
@@ -72,7 +74,8 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
   });
 
   const [featured] = posts;
-  const groups = archiveByYear(filtered);
+  // Unfiltered, the latest post is the feature above: the archive starts after it.
+  const groups = archiveByYear(hasFilter ? filtered : filtered.slice(1));
 
   // What a tag or category filter says about itself, since neither has a
   // control in the row.
@@ -127,6 +130,8 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
         </p>
       )}
 
+      {activeSeries && <SeriesUpcoming series={activeSeries} />}
+
       {!hasFilter && featured && (
         <>
           {/* The latest post, as a feature */}
@@ -161,7 +166,12 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
             </span>
           </a>
 
-          {/* START HERE */}
+          {seriesInProgress(series).map((s) => (
+            <SeriesLine key={s.slug} series={s} />
+          ))}
+
+          {/* START HERE: words only. These posts are in the archive too, with their
+              covers, and the same drawing twice on a page reads as a mistake. */}
           {startHere.length > 0 && (
             <section className="mt-12 md:mt-14 pt-7 border-t border-border grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)] gap-6 lg:gap-10">
               <Tape tilt={1} className="self-start">
@@ -174,14 +184,6 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
                     href={`/blog/${post.slug}`}
                     className="group flex flex-col gap-2 no-underline"
                   >
-                    {post.heroImage && (
-                      <PostCover
-                        src={post.heroImage}
-                        alt=""
-                        sizes="(min-width: 768px) 260px, 100vw"
-                        className="mb-1"
-                      />
-                    )}
                     <span
                       data-post-title=""
                       className="w-fit font-sans font-bold text-[20px] leading-[1.25] tracking-[-0.02em] text-fg group-hover:text-accent transition-colors duration-150"
@@ -199,7 +201,7 @@ export function BlogList({ posts, topics, startHere, series = [] }: BlogListProp
 
       {/* Archive */}
       <section aria-label="Archive" className="mt-12 md:mt-14 flex flex-col">
-        {groups.length === 0 && (
+        {filtered.length === 0 && (
           <p className="font-sans text-[17px] text-fg-muted py-6 border-t border-rule">
             Nothing here yet.{" "}
             <Link href="/blog" scroll={false} className="text-fg underline hover:text-accent">
