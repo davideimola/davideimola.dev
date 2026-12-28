@@ -1,6 +1,7 @@
 // The newsletter as a letter: coming out of its envelope on /newsletter, sealed
 // with the mark's red knot on /newsletter/confirmed. The open one stays in ink,
 // because the red on that page is the marker's; the confirmed page has no marker.
+// A message sent from /contact is the same envelope with its seal in ink.
 import { createSvgPen, type Drawing, drawSvg, type P3 } from "@davideimola/brand/objects";
 import { box, frame, plate, poly, put, stage } from "./shapes";
 
@@ -8,7 +9,7 @@ export const LETTER = { width: 300, height: 256 };
 const [W, H] = [110, 140]; // half the width, the height
 const V = 58; // where the flaps meet
 
-export function drawLetter(sealed = false): Drawing {
+export function drawLetter(sealed?: "ink" | "red"): Drawing {
   const pen = createSvgPen();
   const { scene, turn } = stage(0.16, -0.32);
   const letter = put(turn, [0, 0, 0], [0, 0, sealed ? 0.06 : 0]);
@@ -27,7 +28,7 @@ export function drawLetter(sealed = false): Drawing {
       ).translate(0, 0, 3)
     );
     const seal = put(letter, [0, V + 6, 6], [0, 0, -0.14]);
-    pen.solid(seal, box(26, 24, 4), { tone: "red" });
+    pen.solid(seal, box(26, 24, 4), { tone: sealed });
   } else {
     // The flap, open behind; the sheet; the pocket in front of it.
     pen.solid(
