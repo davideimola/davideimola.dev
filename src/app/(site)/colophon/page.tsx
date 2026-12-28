@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { Marker } from "../../../components/ui/Marker";
+import { type RuledRow, RuledRows } from "../../../components/ui/RuledRows";
 import { Tape } from "../../../components/ui/Tape";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 
@@ -27,26 +27,18 @@ export const metadata: Metadata = {
   },
 };
 
-const link = "text-fg border-b border-fg no-underline hover:text-accent hover:border-accent";
-
 // Hand-written, like /uses. Every claim here is something the repo does, so
 // change it when the stack changes.
-const ROWS: { label: string; body: ReactNode }[] = [
+const ROWS: RuledRow[] = [
   {
     label: "The mark",
     body: (
       <>
         A <em>d</em> and an <em>i</em> drawn as a git graph, tied with a red knot. The red belongs
         to the knot and to one marker per page, and nothing else on the site is allowed to wear it.
-        The{" "}
-        <a href="https://github.com/davideimola/brand#why-this-mark" className={link}>
-          story behind the mark
-        </a>{" "}
+        The <a href="https://github.com/davideimola/brand#why-this-mark">story behind the mark</a>{" "}
         and every rule that follows from it live in{" "}
-        <a href="https://github.com/davideimola/brand" className={link}>
-          their own repo
-        </a>
-        .
+        <a href="https://github.com/davideimola/brand">their own repo</a>.
       </>
     ),
   },
@@ -67,10 +59,8 @@ const ROWS: { label: string; body: ReactNode }[] = [
     body: (
       <>
         Next.js and TypeScript, Tailwind CSS, Biome, Vitest and Storybook, deployed on Vercel. The{" "}
-        <a href="https://github.com/davideimola/davideimola.dev" className={link}>
-          source is public
-        </a>
-        , and the bigger decisions are written down as ADRs next to the code they explain.
+        <a href="https://github.com/davideimola/davideimola.dev">source is public</a>, and the
+        bigger decisions are written down as ADRs next to the code they explain.
       </>
     ),
   },
@@ -82,16 +72,8 @@ const ROWS: { label: string; body: ReactNode }[] = [
     label: "For machines",
     body: (
       <>
-        An{" "}
-        <a href="/rss.xml" className={link}>
-          RSS feed
-        </a>
-        , an{" "}
-        <a href="/llms.txt" className={link}>
-          llms.txt
-        </a>
-        , and every post as plain Markdown at{" "}
-        <code className="font-mono text-[0.9em]">/blog/slug.md</code>.
+        An <a href="/rss.xml">RSS feed</a>, an <a href="/llms.txt">llms.txt</a>, and every post as
+        plain Markdown at <code className="font-mono text-[0.9em]">/blog/slug.md</code>.
       </>
     ),
   },
@@ -99,11 +81,8 @@ const ROWS: { label: string; body: ReactNode }[] = [
     label: "Paper",
     body: (
       <>
-        The{" "}
-        <a href="/cv" className={link}>
-          CV
-        </a>{" "}
-        prints from the same page you see, onto a single A4 sheet, always in the light palette.
+        The <a href="/cv">CV</a> prints from the same page you see, onto a single A4 sheet, always
+        in the light palette.
       </>
     ),
   },
@@ -122,19 +101,7 @@ export default function ColophonPage() {
         </p>
       </header>
 
-      <dl className="m-0 mt-10 md:mt-14 border-t border-rule">
-        {ROWS.map((row) => (
-          <div
-            key={row.label}
-            className="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-1.5 md:gap-8 py-5 md:py-6 border-b border-border"
-          >
-            <dt className="font-mono text-[13px] text-fg-subtle md:pt-1">{row.label}</dt>
-            <dd className="m-0 max-w-[700px] font-sans text-[17px] md:text-[18px] leading-[1.6] text-fg-body">
-              {row.body}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <RuledRows rows={ROWS} />
     </div>
   );
 }

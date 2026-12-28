@@ -1,200 +1,204 @@
 import type { Metadata } from "next";
-import { PageHero } from "../../../components/ui/PageHero";
+import { Marker } from "../../../components/ui/Marker";
+import { type RuledRow, RuledRows } from "../../../components/ui/RuledRows";
 import { Tape } from "../../../components/ui/Tape";
+import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
+
+const DESCRIPTION = "What this site knows about you, where it goes and how to have it deleted.";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "Privacy policy for davideimola.dev.",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Privacy · Davide Imola",
+    description: DESCRIPTION,
+    url: "https://davideimola.dev/privacy",
+    images: [
+      {
+        url: ogImageUrl({
+          title: "Privacy",
+          category: "site",
+          path: "/privacy",
+          lead: DESCRIPTION,
+        }),
+        ...OG_SIZE,
+      },
+    ],
+  },
 };
+
+// Every claim here is something the site, newsletter-svc or its cluster does:
+// change it, and UPDATED, in the same PR that changes one of them.
+const UPDATED = "29 December 2026";
+
+const ROWS: RuledRow[] = [
+  {
+    label: "In short",
+    body: "No account, no ads, no cookies set by this site. I only get your name or your email if you type them into a form.",
+  },
+  {
+    label: "Who is responsible",
+    body: (
+      <>
+        Me, Davide Imola, in Verona, Italy. For anything on this page, write to{" "}
+        <a href="mailto:hello@davideimola.dev">hello@davideimola.dev</a>.
+      </>
+    ),
+  },
+  {
+    label: "Contact form",
+    body: (
+      <>
+        <p>
+          Your name, email address and message reach my mailbox, on Apple's iCloud, through{" "}
+          <a href="https://resend.com/legal/privacy-policy">Resend</a>, which keeps its own copy for
+          a limited time. I use them only to answer you, and they stay in my mailbox until I delete
+          them.
+        </p>
+        <p>The legal basis is my legitimate interest in answering the people who write to me.</p>
+      </>
+    ),
+  },
+  {
+    label: "Newsletter",
+    body: (
+      <>
+        <p>
+          Your address is stored on a server I run myself, in Germany, with when you subscribed and
+          when you confirmed. You receive issues only after clicking the link in the confirmation
+          email, and an address that never confirms is deleted after 30 days. The legal basis is
+          your consent.
+        </p>
+        <p>
+          The issues are sent from that same server, with no tracking pixel and no tracked links: I
+          do not know whether you open one or what you click. I do see whether it was delivered, and
+          that record is deleted after 30 days. Like any web server, mine logs the IP address of
+          whoever opens a confirmation or unsubscribe link.
+        </p>
+        <p>
+          The list is backed up, encrypted, to{" "}
+          <a href="https://www.backblaze.com/company/policy/privacy">Backblaze</a> in the
+          Netherlands. Backups are kept for about 90 days.
+        </p>
+        <p>
+          Every issue has an unsubscribe link, and it works at once. After that I keep your address
+          only so that nothing reaches you again. Ask me and I will delete it entirely; it then
+          leaves the backups as they expire.
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "Bot check",
+    body: (
+      <>
+        Both forms are protected by{" "}
+        <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a>. It
+        loads with the page wherever there is a form, the home page and the posts included, and
+        reads your IP address and some technical details of your browser to tell people from bots.
+      </>
+    ),
+  },
+  {
+    label: "Comments",
+    body: (
+      <>
+        <p>
+          Comments under the posts are GitHub Discussions, shown through{" "}
+          <a href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md">giscus</a>. When
+          you scroll near them, your browser contacts giscus, GitHub and Google Fonts. Commenting
+          takes a GitHub account, and what you write is public and falls under{" "}
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+            GitHub's privacy statement
+          </a>
+          .
+        </p>
+        <p>
+          Reactions and comments from dev.to are fetched by this site's server, avatars included, so
+          your browser never contacts dev.to unless you follow a link to it.
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "Covers on /now",
+    body: (
+      <>
+        The covers of what I am reading and playing on <a href="/now">the now page</a> load straight
+        from the sites that publish them, such as Google Books, IGDB or Panini. Those sites see your
+        IP address, as they would if you visited them.
+      </>
+    ),
+  },
+  {
+    label: "Statistics",
+    body: (
+      <>
+        <p>
+          <a href="https://umami.is/privacy">Umami</a> counts page views, where they came from and
+          the kind of browser and device, without cookies and without following you to other sites.
+          It also counts a few actions, such as a newsletter sign-up, a sent message, a CV download
+          or a click on a talk's rating link, never with an address, a name or a message attached.
+          Its script is served from this domain.
+        </p>
+        <p>
+          <a href="https://vercel.com/docs/speed-insights/privacy-policy">Vercel Speed Insights</a>{" "}
+          measures how fast the pages load, with the page, the browser, the kind of device and the
+          country.
+        </p>
+        <p>
+          The legal basis is my legitimate interest in knowing what gets read and whether the site
+          works.
+        </p>
+      </>
+    ),
+  },
+  {
+    label: "Hosting",
+    body: (
+      <>
+        The site runs on <a href="https://vercel.com/legal/privacy-policy">Vercel</a>, which keeps
+        technical logs of the requests it serves, IP addresses included, to run the service and keep
+        it secure.
+      </>
+    ),
+  },
+  {
+    label: "In your browser",
+    body: "This site sets no cookies. If you pick the light or dark theme by hand, your browser remembers it, and until you close the tab it remembers that you have already seen the home page's photo animation. Neither is sent to me. Turnstile, giscus and GitHub may store something of their own.",
+  },
+  {
+    label: "Outside the EU",
+    body: "Resend, Cloudflare, GitHub, Google, Apple, Vercel, Umami and Backblaze are not EU companies, so some of this data may be handled outside the European Union, under the terms each of them publishes.",
+  },
+  {
+    label: "Your rights",
+    body: (
+      <>
+        You can ask me for a copy of your data, to correct it, to delete it or to stop using it, and
+        you can withdraw your consent to the newsletter at any time. An email is enough. If you
+        think I got something wrong, you can also complain to the{" "}
+        <a href="https://www.garanteprivacy.it">Garante</a>, the Italian data protection authority.
+      </>
+    ),
+  },
+];
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-12 md:pt-16 pb-20">
-      <PageHero
-        label="Privacy"
-        title="Privacy"
-        description="How this site handles your data. Short version: as little as possible."
-      />
+    <div className="max-w-[1136px] mx-auto px-4 sm:px-8 pt-10 md:pt-10">
+      <header className="flex flex-col items-start gap-5 max-w-[820px]">
+        <Tape tilt={0}>Privacy</Tape>
+        <h1 className="m-0 font-sans font-bold text-fg text-[42px] sm:text-[56px] lg:text-[72px] leading-[0.98] tracking-[-0.045em]">
+          As little as <Marker>possible.</Marker>
+        </h1>
+        <p className="m-0 font-sans text-[18px] sm:text-[20px] leading-[1.5] text-fg-muted">
+          {DESCRIPTION}
+        </p>
+        <p className="m-0 font-mono text-[13px] text-fg-subtle">Updated {UPDATED}</p>
+      </header>
 
-      <div className="max-w-2xl flex flex-col gap-10 font-sans text-[14px] text-fg-muted leading-relaxed">
-        <section className="flex flex-col gap-3">
-          <Tape as="h2" tilt={0} className="mb-6">
-            Data collected
-          </Tape>
-          <p>
-            This site collects as little personal data as it can. No account, no login, no tracking
-            pixel on its pages. The only personal data it takes is what you type into the contact
-            form or the newsletter form.
-          </p>
-          <p>
-            The contact form sends your name, email address, and message to me via{" "}
-            <a
-              href="https://resend.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Resend
-            </a>
-            . This data is used solely to reply to your message and is not stored beyond what email
-            providers retain by default.
-          </p>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <Tape as="h2" tilt={1} className="mb-6">
-            Newsletter
-          </Tape>
-          <p>
-            If you subscribe to the newsletter, your email address is stored on a server I run
-            myself, in Germany, together with when you asked to subscribe and when you confirmed.
-            The issues are sent from that same server, and no other service sees the list. It is
-            used only to send you the newsletter. Subscribing takes two steps: you only start
-            receiving issues after clicking the link in the confirmation email, and an address that
-            never confirms is deleted after 30 days. The form is protected from bots by{" "}
-            <a
-              href="https://www.cloudflare.com/products/turnstile/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Cloudflare Turnstile
-            </a>
-            .
-          </p>
-          <p>
-            The issues carry no tracking pixel and no tracked links: I do not know whether you open
-            an issue or what you click in it.
-          </p>
-          <p>
-            Every issue has an unsubscribe link, and mail apps that support it show an Unsubscribe
-            button too: either removes you at once. After that I keep your address only so that
-            nothing reaches you again. Write to me and I will delete it entirely.
-          </p>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <Tape as="h2" tilt={2} className="mb-6">
-            Comments
-          </Tape>
-          <p>
-            Blog post comments are powered by{" "}
-            <a
-              href="https://giscus.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Giscus
-            </a>
-            , which uses GitHub Discussions. Commenting requires a GitHub account. Refer to{" "}
-            <a
-              href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              GitHub's privacy policy
-            </a>{" "}
-            for details on how your data is handled.
-          </p>
-          <p>
-            Posts are also republished on dev.to, and the reactions and latest comments there are
-            shown under each post. This site reads them from dev.to&apos;s public API on its own
-            server, commenters&apos; avatars included, so your browser never contacts dev.to unless
-            you follow a link to it.
-          </p>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <Tape as="h2" tilt={0} className="mb-6">
-            Hosting
-          </Tape>
-          <p>
-            This site is hosted on{" "}
-            <a
-              href="https://vercel.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Vercel
-            </a>
-            . Vercel may collect standard server logs (IP address, browser, request time) as part of
-            normal infrastructure operation. See{" "}
-            <a
-              href="https://vercel.com/legal/privacy-policy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Vercel's privacy policy
-            </a>
-            .
-          </p>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <Tape as="h2" tilt={1} className="mb-6">
-            Analytics
-          </Tape>
-          <p>
-            This site uses{" "}
-            <a
-              href="https://umami.is"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Umami
-            </a>{" "}
-            to understand which pages get read, in aggregate. Umami is cookieless and privacy-first:
-            it sets no cookies, does not follow you across sites, and collects no personally
-            identifiable information. It records anonymous, aggregated data such as page views,
-            referrer, and approximate country, browser, and device type. It also counts a few
-            actions on the site, such as a newsletter sign-up, a sent contact message, a CV download
-            or a click on a talk's rating link, as a bare count with no address, name or message
-            attached. The tracker is served first-party from this domain. See{" "}
-            <a
-              href="https://umami.is/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Umami's privacy policy
-            </a>{" "}
-            for details.
-          </p>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <Tape as="h2" tilt={2} className="mb-6">
-            Cookies
-          </Tape>
-          <p>
-            This site sets no first-party cookies. Third-party services (Giscus/GitHub) may set
-            their own cookies when you interact with them.
-          </p>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <Tape as="h2" tilt={0} className="mb-6">
-            Contact
-          </Tape>
-          <p>
-            For any privacy-related questions, reach me at{" "}
-            <a
-              href="mailto:hello@davideimola.dev"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              hello@davideimola.dev
-            </a>
-            .
-          </p>
-        </section>
-
-        <p className="font-mono text-[11px] text-fg-subtle">Last updated: December 2026</p>
-      </div>
+      <RuledRows rows={ROWS} />
     </div>
   );
 }
