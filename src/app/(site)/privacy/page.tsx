@@ -64,18 +64,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             The issues carry no tracking pixel and no tracked links: I do not know whether you open
-            an issue or what you click in it. Until October 2026 the newsletter was sent by{" "}
-            <a
-              href="https://kit.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg hover:text-accent transition-colors duration-150"
-            >
-              Kit
-            </a>
-            , whose emails do count opens and clicks and offer no way to switch it off. If you
-            subscribed before then, your address is moving to my server, and Kit's copy will be
-            deleted.
+            an issue or what you click in it.
           </p>
           <p>
             Every issue has an unsubscribe link, and mail apps that support it show an Unsubscribe
