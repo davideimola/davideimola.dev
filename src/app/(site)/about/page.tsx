@@ -97,7 +97,7 @@ const HOBBIES: Thing[] = [
     thing: "television",
     label: "TV Series",
     title: "TV series",
-    text: "Fantasy and action here too, one more episode at a time.",
+    text: "Fantasy and action here too. Lately, HBO's Harry Potter.",
   },
   {
     thing: "headphones",
