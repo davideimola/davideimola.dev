@@ -24,7 +24,7 @@ export function stageSessions(talks: Talk[]): Talk[] {
 /** What he does there: the session title, or his role when he has no session. */
 export function stageTitle(talk: Talk): string {
   if (talk.session) return talk.session.title;
-  return talk.mc ? "Master of ceremonies" : talk.event;
+  return talk.mc ? "Master of Ceremonies" : talk.event;
 }
 
 export function interviews(talks: Talk[]): Talk[] {

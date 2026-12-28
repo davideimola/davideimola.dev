@@ -10,8 +10,8 @@ const FILL = { paper: "fill-bg", ink: "fill-fg", red: "fill-accent" };
 
 interface DrawnThingProps {
   drawing: Drawing;
-  /** Side of the square the drawing was made in. */
-  size: number;
+  /** The box the drawing was made in; one number for a square. */
+  size: number | { width: number; height: number };
   className?: string;
 }
 
@@ -42,7 +42,9 @@ export function DrawnThing({ drawing, size, className = "" }: DrawnThingProps) {
     <svg
       ref={ref}
       aria-hidden="true"
-      viewBox={`0 0 ${size} ${size}`}
+      viewBox={
+        typeof size === "number" ? `0 0 ${size} ${size}` : `0 0 ${size.width} ${size.height}`
+      }
       data-drawn={drawn ? "" : undefined}
       className={`draw block overflow-visible ${className}`}
     >
