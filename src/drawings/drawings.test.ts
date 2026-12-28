@@ -9,6 +9,7 @@ import { drawLetter, LETTER } from "./letter";
 import { drawProject, PROJECT_BOX } from "./project-things";
 import { drawRoom, ROOM, seats } from "./room";
 import { drawShelf } from "./shelf-layout";
+import { drawSteps, STEP } from "./steps";
 import { THINGS, type ThingName } from "./things";
 
 const IMAGES = join(process.cwd(), "public/images");
@@ -108,4 +109,14 @@ it("the folder on /skills stays in its box, in ink", () => {
   expect(Math.min(...at.flat())).toBeGreaterThanOrEqual(0);
   expect(Math.max(...at.map((p) => p[0]))).toBeLessThanOrEqual(FOLDER.width);
   expect(Math.max(...at.map((p) => p[1]))).toBeLessThanOrEqual(FOLDER.height);
+});
+
+it("the colophon shows more lines than the pen keeps, both in the same box and in ink", () => {
+  const { built, drawn } = drawSteps();
+  const at = [...xs(built), ...drawn.strokes.flatMap((l) => xs(l.d))];
+  expect(built.split("M").length).toBeGreaterThan(drawn.strokes.length * 10);
+  expect(drawn.strokes.some((l) => l.tone === "red")).toBe(false);
+  expect(Math.min(...at.map((p) => Math.min(p[0], p[1])))).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...at.map((p) => p[0]))).toBeLessThanOrEqual(STEP.width);
+  expect(Math.max(...at.map((p) => p[1]))).toBeLessThanOrEqual(STEP.height);
 });
