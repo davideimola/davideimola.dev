@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { getAllProjects } from "../lib/content";
 import { coverSvg } from "./cover-svg";
 import { COVERS } from "./covers";
+import { drawProject, PROJECT_BOX } from "./project-things";
 import { drawShelf } from "./shelf-layout";
 import { THINGS, type ThingName } from "./things";
 
@@ -51,4 +53,21 @@ describe("shelf things", () => {
       ).toBe(false);
     });
   });
+});
+
+describe("project things", () => {
+  const listed = getAllProjects().filter(
+    (p) => p.status !== "archived" && !p.flagship && ["open", "personal"].includes(p.group ?? "")
+  );
+
+  for (const { slug } of listed)
+    it(`${slug}: has a drawing, inside its box and not red`, () => {
+      const drawing = drawProject(slug);
+      const lines = [...(drawing?.strokes ?? []), ...(drawing?.fills ?? [])];
+      expect(lines.length).toBeGreaterThan(0);
+      expect(lines.some((l) => l.tone === "red")).toBe(false);
+      const at = lines.flatMap((l) => xs(l.d).flat());
+      expect(Math.min(...at)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...at)).toBeLessThanOrEqual(PROJECT_BOX);
+    });
 });
