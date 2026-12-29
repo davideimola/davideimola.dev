@@ -1,6 +1,7 @@
 // Read as a JSON import, not through lib/cv.ts: that module reads the
 // filesystem, and the Footer also renders in Storybook.
 import cvRecord from "../../content/cv.json";
+import { AGENT_ON_GUARD } from "../../lib/agent-on-guard";
 import { SOCIAL_PROFILES } from "../../lib/social";
 import { Mark } from "../ui/BrandMark";
 
@@ -23,7 +24,7 @@ const SOCIAL_LINKS = [
 ];
 
 const SITE_LINKS = [
-  { label: "Newsletter", href: "/newsletter" },
+  { label: AGENT_ON_GUARD.name, href: AGENT_ON_GUARD.url },
   { label: "Colophon", href: "/colophon" },
   { label: "Privacy", href: "/privacy" },
   { label: "Source", href: "https://github.com/davideimola/davideimola.dev" },
@@ -53,7 +54,7 @@ function LinkRow({ links, label }: { links: { label: string; href: string }[]; l
 }
 
 // An ink hairline, the S mark with the name and the place, the personal pages
-// and the profiles in mono. The newsletter form lives on the pages, not here.
+// and the profiles in mono. The newsletter card lives on the pages, not here.
 export function Footer() {
   const { name, location } = cvRecord.identity;
   const place = location.split("·")[0].trim();

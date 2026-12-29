@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { InvalidEmailError, saveIssue, subscribeEmail, testIssue } from "./newsletter-api";
+import { saveIssue, testIssue } from "./newsletter-api";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
@@ -24,48 +24,27 @@ const issueState = {
 beforeEach(() => {
   vi.stubEnv("NEWSLETTER_API_URL", "https://news.example.com/");
   vi.stubEnv("NEWSLETTER_API_KEY", "test-key");
-  fetchMock.mockReset().mockResolvedValue(respond(202, { status: "check_your_inbox" }));
+  fetchMock.mockReset().mockResolvedValue(respond(200, issueState));
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("subscribeEmail", () => {
-  it("posts the address with the API key as a bearer token", async () => {
-    await subscribeEmail("jane@example.com");
+describe("issues", () => {
+  it("sends the API key as a bearer token", async () => {
+    await testIssue("2026-11");
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://news.example.com/api/subscribers");
-    expect(init.method).toBe("POST");
-    expect(init.headers.Authorization).toBe("Bearer test-key");
-    expect(JSON.parse(init.body)).toEqual({ email: "jane@example.com" });
-  });
-
-  it("throws InvalidEmailError when the service refuses the address", async () => {
-    fetchMock.mockResolvedValue(respond(400, { error: "invalid_email" }));
-
-    await expect(subscribeEmail("jane@example")).rejects.toBeInstanceOf(InvalidEmailError);
-  });
-
-  it("throws a plain error when the service fails", async () => {
-    fetchMock.mockResolvedValue(respond(502, { error: "unavailable" }));
-
-    const err = await subscribeEmail("jane@example.com").catch((e) => e);
-    expect(err).toBeInstanceOf(Error);
-    expect(err).not.toBeInstanceOf(InvalidEmailError);
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer test-key");
   });
 
   it("throws without calling anything when the env is missing", async () => {
     vi.stubEnv("NEWSLETTER_API_KEY", "");
 
-    await expect(subscribeEmail("jane@example.com")).rejects.toThrow(/NEWSLETTER_API_KEY/);
+    await expect(testIssue("2026-11")).rejects.toThrow(/NEWSLETTER_API_KEY/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
-});
 
-describe("issues", () => {
   it("saves an issue with PUT and returns its state", async () => {
     fetchMock.mockResolvedValue(respond(200, issueState));
 

@@ -8,14 +8,14 @@
 //     click listener sends it. Use this for links and buttons.
 //   - an outcome: call `trackEvent()` once the thing has happened, e.g. a form
 //     whose Server Action came back successful. A click on Submit is not a
-//     subscription.
+//     sent message.
 //
 // Events carry no personal data: never an email, a name or a message body.
 // Umami already records the page an event fired on.
 
 export const EVENTS = {
-  /** The subscribe form queued a confirmation email (double opt-in, not yet confirmed). */
-  newsletterSubscribe: "newsletter-subscribe",
+  /** A click through to Agent on Guard's subscribe page on Substack. */
+  newsletterVisit: "newsletter-visit",
   /** The contact form sent its message. */
   contactSent: "contact-sent",
   /** A click on an "Invite me to speak" call to action. */

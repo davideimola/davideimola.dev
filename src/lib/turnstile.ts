@@ -1,5 +1,5 @@
-// Cloudflare Turnstile server-side verification, shared by the contact and subscribe
-// actions. Callers keep their own "token missing" guard (so they can word that case
+// Cloudflare Turnstile server-side verification, used by the contact action.
+// Callers keep their own "token missing" guard (so they can word that case
 // their own way) and call this only to verify a present token.
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";

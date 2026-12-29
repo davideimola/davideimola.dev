@@ -4,14 +4,8 @@
 // NEWSLETTER_API_KEY, which must never reach the client bundle.
 //
 // The service owns the double opt-in, the unsubscribe links and the send. From here the site
-// can only start a subscription, save an issue and test-send it to Davide: the real send to
+// can only save an issue and test-send it to Davide: the real send to
 // the list is a button on the service's admin pages, never an API call (ADR-0002 point 7).
-
-export class InvalidEmailError extends Error {
-  constructor() {
-    super("newsletter-svc refused the address as invalid.");
-  }
-}
 
 export interface IssueState {
   slug: string;
@@ -21,22 +15,6 @@ export interface IssueState {
   tested: boolean;
   /** The issue's page on the service's admin, where the real send happens. */
   adminUrl: string;
-}
-
-/**
- * Start the double opt-in for an address: the service mails the confirmation link. It
- * answers the same whether the address is new, waiting or already subscribed, so this
- * never learns which. Throws InvalidEmailError for an address the service refuses, and a
- * plain Error when the service is missing or failing.
- */
-export async function subscribeEmail(email: string): Promise<void> {
-  const res = await call("POST", "/api/subscribers", { email });
-  if (res.status === 400) {
-    throw new InvalidEmailError();
-  }
-  if (res.status !== 202) {
-    throw new Error(`newsletter-svc error (${res.status}) for POST /api/subscribers`);
-  }
 }
 
 /**

@@ -24,8 +24,8 @@ describe("trackEvent", () => {
   it("hands the event to the tracker", () => {
     const track = vi.fn();
     (window as TrackedWindow).umami = { track };
-    trackEvent(EVENTS.newsletterSubscribe);
-    expect(track).toHaveBeenCalledWith("newsletter-subscribe", undefined);
+    trackEvent(EVENTS.contactSent);
+    expect(track).toHaveBeenCalledWith("contact-sent", undefined);
   });
 
   it("does nothing when the tracker never loaded", () => {

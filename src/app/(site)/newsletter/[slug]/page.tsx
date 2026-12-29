@@ -79,7 +79,10 @@ export default async function NewsletterIssuePage({ params }: Props) {
       <JsonLd data={schema} />
       <div className="max-w-[764px] mx-auto px-4 sm:px-8 pt-12 md:pt-16 pb-20">
         <Breadcrumb
-          items={[{ label: "Newsletter", href: "/newsletter" }, { label: `Issue #${issue.issue}` }]}
+          items={[
+            { label: "Writing", href: "/blog" },
+            { label: `Newsletter issue #${issue.issue}` },
+          ]}
           className="mb-10"
         />
 
@@ -118,7 +121,7 @@ export default async function NewsletterIssuePage({ params }: Props) {
           </div>
         </article>
 
-        <SubscribeCTA heading="Get the next issue" className="mt-16" />
+        <SubscribeCTA className="mt-16" />
       </div>
     </>
   );

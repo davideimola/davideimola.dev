@@ -1,3 +1,4 @@
+import { AGENT_ON_GUARD } from "./agent-on-guard";
 import { getAllPosts, getAllProjects, getAllTalks } from "./content";
 
 export interface SearchItem {
@@ -71,9 +72,9 @@ const STATIC_PAGES: SearchItem[] = [
   {
     id: "page-newsletter",
     type: "page",
-    title: "Newsletter",
-    description: "What actually happened: what I found, tried, built and killed.",
-    href: "/newsletter",
+    title: `${AGENT_ON_GUARD.name} (newsletter)`,
+    description: AGENT_ON_GUARD.pitch,
+    href: AGENT_ON_GUARD.url,
   },
   {
     id: "page-contact",

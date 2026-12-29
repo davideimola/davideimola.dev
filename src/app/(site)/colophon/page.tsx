@@ -78,8 +78,8 @@ const ROWS: RuledRow[] = [
     body: (
       <>
         <p>
-          The post covers, the desk on <a href="/uses">the uses page</a>, the envelope on{" "}
-          <a href="/newsletter">the newsletter</a>: each is a thing built in three dimensions, then
+          The post covers, the desk on <a href="/uses">the uses page</a>, the room on{" "}
+          <a href="/sharing">the talks page</a>: each is a thing built in three dimensions, then
           drawn in the mark's stroke, ink on paper with round ends. The pen keeps only the lines you
           can see.
         </p>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BlogList, type StartHerePick } from "../../../components/sections/BlogList";
-import { ButtonLink } from "../../../components/ui/Button";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape } from "../../../components/ui/Tape";
 import { START_HERE, topicCounts } from "../../../lib/blog-index";
@@ -55,14 +54,11 @@ export default function BlogPage() {
           {firstYear ? ` since ${firstYear}` : ""}, including the ones about what did not work.
         </p>
         <p className="m-0 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-          <ButtonLink variant="link" size="lg" href="/newsletter">
-            Get the newsletter
-          </ButtonLink>
           <a
             href="/rss.xml"
             className="font-sans text-[16px] text-fg-muted no-underline hover:text-accent transition-colors duration-150"
           >
-            or by RSS
+            Follow by RSS
           </a>
         </p>
       </header>
