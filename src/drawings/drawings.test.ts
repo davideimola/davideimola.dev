@@ -89,17 +89,14 @@ describe("the room on /sharing", () => {
     });
 });
 
-describe("the letter", () => {
-  for (const sealed of [undefined, "ink", "red"] as const)
-    it(`${sealed ?? "not"} sealed: stays in its box, red only on the seal`, () => {
-      const { strokes, fills } = drawLetter(sealed);
-      expect([...strokes, ...fills].some((l) => l.tone === "red")).toBe(sealed === "red");
-      const at = strokes.flatMap((l) => xs(l.d));
-      const [x, y] = [at.map((p) => p[0]), at.map((p) => p[1])];
-      expect(Math.min(...x, ...y)).toBeGreaterThanOrEqual(0);
-      expect(Math.max(...x)).toBeLessThanOrEqual(LETTER.width);
-      expect(Math.max(...y)).toBeLessThanOrEqual(LETTER.height);
-    });
+it("the letter on /contact stays in its box, in ink", () => {
+  const { strokes, fills } = drawLetter();
+  expect([...strokes, ...fills].some((l) => l.tone === "red")).toBe(false);
+  const at = strokes.flatMap((l) => xs(l.d));
+  const [x, y] = [at.map((p) => p[0]), at.map((p) => p[1])];
+  expect(Math.min(...x, ...y)).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...x)).toBeLessThanOrEqual(LETTER.width);
+  expect(Math.max(...y)).toBeLessThanOrEqual(LETTER.height);
 });
 
 it("the folder on /skills stays in its box, in ink", () => {

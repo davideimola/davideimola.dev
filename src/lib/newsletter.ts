@@ -3,8 +3,8 @@ import path from "node:path";
 import matter from "gray-matter";
 
 // A frozen newsletter issue: one .mdx file per issue in src/content/newsletter,
-// snapshotted at generation time ("photograph, not mirror", per ADR-0002). The same
-// file is the single source for both the sent email and this on-site archive.
+// snapshotted at generation time ("photograph, not mirror", per ADR-0002). The file is
+// the source of the sent email; the site has no page for it (ADR-0011).
 export interface NewsletterIssue {
   slug: string; // filename without .mdx, e.g. "2026-07"
   issue: number; // sequential issue number
@@ -53,9 +53,4 @@ export function getIssueBySlug(slug: string): NewsletterIssue | null {
 
 export function getLatestIssue(): NewsletterIssue | null {
   return getAllIssues()[0] ?? null;
-}
-
-/** The subject without its "Issue #N: " prefix, for places that show the number apart. */
-export function issueTitle(subject: string): string {
-  return subject.replace(/^Issue\s*#\d+\s*:\s*/i, "");
 }

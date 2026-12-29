@@ -7,16 +7,14 @@ import { TalkRow } from "./components/TalkRow";
 import { emailColors as c, emailFonts as f } from "./theme";
 import { absoluteUrl } from "./url";
 
-// Email MDX component map. The component NAMES match the web map
-// (src/components/newsletter/mdx-components.tsx), so one authored .mdx issue body renders
-// on both surfaces. Here the markdown primitives (p, headings, links, lists, ...) map to
+// Email MDX component map for the authored .mdx issues. The markdown primitives (p, headings, links, lists, ...) map to
 // email-safe styled React Email elements - the job react-email's <Markdown> used to do -
 // so prose renders alongside the custom components. The `a` primitive absolutizes links.
 
 type MdxProps = { children?: ReactNode; href?: string };
 
 export const emailMdxComponents = {
-  // Custom components (same names as the web map).
+  // Custom components.
   SectionHeader,
   PostCard,
   TalkRow,

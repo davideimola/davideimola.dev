@@ -4,7 +4,7 @@ import { drawLetter } from "../../../drawings/letter";
 import { MessageSent } from "./MessageSent";
 
 it("says the message is on its way, with the sealed envelope beside it", () => {
-  const { container } = render(<MessageSent envelope={drawLetter("ink")} />);
+  const { container } = render(<MessageSent envelope={drawLetter()} />);
   expect(screen.getByRole("status")).toHaveTextContent("I'll get back to you");
   expect(screen.getByRole("button", { name: "Send another" })).toBeInTheDocument();
   expect(container.querySelector("svg path[data-draw]")).not.toBeNull();

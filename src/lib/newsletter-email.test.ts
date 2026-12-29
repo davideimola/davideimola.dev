@@ -39,11 +39,6 @@ describe("renderIssueEmail", () => {
     expect(images[0]).toContain("lockup-1200.png");
   });
 
-  it("points the read-on-web link at the on-site issue URL", async () => {
-    const html = await renderIssueEmail(issue);
-    expect(html).toContain("https://davideimola.dev/newsletter/2026-07");
-  });
-
   it("absolutizes root-relative content links for email", async () => {
     const html = await renderIssueEmail(issue);
     expect(html).toContain("https://davideimola.dev/blog/hello");

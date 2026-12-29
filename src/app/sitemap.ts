@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "../lib/content";
-import { getAllIssues } from "../lib/newsletter";
 
 // Hourly, so a scheduled post appears on its publishDate without a deploy.
 export const revalidate = 3600;
@@ -31,12 +30,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
   }));
 
-  const issues = getAllIssues().map((issue) => ({
-    url: `${BASE_URL}/newsletter/${issue.slug}`,
-    lastModified: new Date(issue.date),
-    priority: 0.5,
-    changeFrequency: "yearly" as const,
-  }));
-
-  return [...STATIC_ROUTES, ...posts, ...issues];
+  return [...STATIC_ROUTES, ...posts];
 }

@@ -69,11 +69,11 @@ const nextConfig: NextConfig = {
         destination: "/sharing#organising",
         permanent: true,
       },
-      // The newsletter moved to Substack as Agent on Guard (ADR-0011). Exact
-      // path only: the issues sent from here stay at /newsletter/<slug>, where
-      // their "read on the web" links point. Not permanent, so it can move again.
+      // The newsletter moved to Substack as Agent on Guard (ADR-0011). Every path:
+      // the emails already sent link to /newsletter/<slug>, whose pages are gone.
+      // Not permanent, so it can move again.
       {
-        source: "/newsletter",
+        source: "/newsletter/:path*",
         destination: "https://agentonguard.substack.com",
         permanent: false,
       },

@@ -6,7 +6,8 @@ import { Tape } from "./Tape";
 
 // The sign-off under every post, after the comments (docs/adr/0008-*): who
 // wrote it, then Agent on Guard, in one card, so the bio is the reason to
-// subscribe instead of a block of its own. Same card as SubscribeCTA.
+// subscribe instead of a block of its own. Same card as the home
+// NewsletterSection.
 export function SignOff() {
   return (
     <section className="relative mt-14 bg-surface border border-border px-[18px] pt-8 pb-6 sm:px-8 sm:pt-10 sm:pb-8">

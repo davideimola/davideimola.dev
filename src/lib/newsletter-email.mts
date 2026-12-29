@@ -4,7 +4,6 @@ import remarkGfm from "remark-gfm";
 import { NewsletterEmail } from "../emails/layout";
 import { emailMdxComponents } from "../emails/mdx-components";
 import { NewsletterIssueBody } from "../emails/newsletter-issue";
-import { SITE_URL } from "../emails/url";
 import type { NewsletterIssue } from "./newsletter";
 import { type IssueState, saveIssue, testIssue } from "./newsletter-api";
 
@@ -18,16 +17,13 @@ import { type IssueState, saveIssue, testIssue } from "./newsletter-api";
 /**
  * Render a frozen newsletter issue to the whole email, ready to send: the document, the
  * lockup header, the issue, and the footer whose unsubscribe link is the
- * `{{ unsubscribe_url }}` placeholder newsletter-svc fills per reader. The "read on web"
- * link points at the on-site /newsletter/[slug].
+ * `{{ unsubscribe_url }}` placeholder newsletter-svc fills per reader.
  *
  * The issue body is authored as MDX (prose + <PostCard/>/<TalkRow/>/<SectionHeader/>/<Cta/>)
- * and compiled here with the email component map, so the same .mdx renders in the inbox
- * and in the on-site archive. Links (prose and component props) are absolutized for email
+ * and compiled here with the email component map. Links (prose and component props) are absolutized for email
  * by the component map / components themselves.
  */
 export async function renderIssueEmail(issue: NewsletterIssue): Promise<string> {
-  const webUrl = `${SITE_URL}/newsletter/${issue.slug}`;
   const { content: body } = await compileMDX({
     source: issue.content,
     components: emailMdxComponents,
@@ -36,7 +32,7 @@ export async function renderIssueEmail(issue: NewsletterIssue): Promise<string> 
   return render(
     NewsletterEmail({
       previewText: issue.previewText || undefined,
-      children: NewsletterIssueBody({ issue, webUrl, body }),
+      children: NewsletterIssueBody({ issue, body }),
     })
   );
 }
