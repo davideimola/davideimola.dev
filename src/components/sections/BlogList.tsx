@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { archiveByYear, seriesInProgress, type TopicCount, tagSlug } from "../../lib/blog-index";
 import type { BlogPost } from "../../lib/content";
 import { formatDayMonth, formatDayMonthYear } from "../../lib/dates";
@@ -49,8 +50,31 @@ function minutes(readingTime: string): string {
 // tags on a post page, ?series= from a series post's header, and ?category=
 // still honoured for old links. A tag, a series or a category gets a line of
 // its own instead of a second row of controls.
-export function BlogList({ posts, topics, startHere, series = [] }: BlogListProps) {
-  const searchParams = useSearchParams();
+//
+// The query string is only known in the browser, so the prerendered HTML carries
+// the whole unfiltered list as the Suspense fallback: a reader without JavaScript
+// and a crawler get every post, not a loading line.
+export function BlogList(props: BlogListProps) {
+  return (
+    <Suspense fallback={<BlogListView {...props} searchParams={NO_FILTER} />}>
+      <FilteredBlogList {...props} />
+    </Suspense>
+  );
+}
+
+const NO_FILTER = new URLSearchParams();
+
+function FilteredBlogList(props: BlogListProps) {
+  return <BlogListView {...props} searchParams={useSearchParams()} />;
+}
+
+function BlogListView({
+  posts,
+  topics,
+  startHere,
+  series = [],
+  searchParams,
+}: BlogListProps & { searchParams: Pick<URLSearchParams, "get"> }) {
   const activeTopic = searchParams.get("topic") ?? undefined;
   const activeTag = searchParams.get("tag")?.toLowerCase();
   const activeCategory = searchParams.get("category")?.toLowerCase();

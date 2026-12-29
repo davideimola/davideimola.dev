@@ -3,6 +3,7 @@ import { DeskTour } from "../../../components/sections/DeskTour";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape } from "../../../components/ui/Tape";
 import { drawDesk } from "../../../drawings/desk";
+import { pageAlternates } from "../../../lib/alternates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 import { HARDWARE, SOFTWARE, STACK, UPDATED } from "../../../lib/uses";
 
@@ -11,6 +12,7 @@ const DESCRIPTION = "Hardware, software, and tools I use daily to build and thin
 export const metadata: Metadata = {
   title: "Uses",
   description: DESCRIPTION,
+  alternates: pageAlternates("/uses"),
   openGraph: {
     title: "Uses · Davide Imola",
     description: DESCRIPTION,

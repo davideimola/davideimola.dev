@@ -22,6 +22,7 @@ import { ShareButtons } from "../../../../components/ui/ShareButtons";
 import { SignOff } from "../../../../components/ui/SignOff";
 import { TableOfContents } from "../../../../components/ui/TableOfContents";
 import { Tape } from "../../../../components/ui/Tape";
+import { pageAlternates } from "../../../../lib/alternates";
 import {
   extractToc,
   getAllPosts,
@@ -67,12 +68,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: {
-      canonical: `https://davideimola.dev/blog/${slug}`,
-      types: {
-        "text/markdown": `https://davideimola.dev/blog/${slug}.md`,
-      },
-    },
+    alternates: pageAlternates(`/blog/${slug}`, {
+      "text/markdown": `https://davideimola.dev/blog/${slug}.md`,
+    }),
     openGraph: {
       title: post.title,
       description: post.excerpt,

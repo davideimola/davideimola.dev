@@ -13,6 +13,7 @@ import { Photo } from "../../components/ui/Photo";
 import { PostCover } from "../../components/ui/PostCover";
 import { Tape, type TapeTilt } from "../../components/ui/Tape";
 import { AGENT_ON_GUARD } from "../../lib/agent-on-guard";
+import { pageAlternates } from "../../lib/alternates";
 import { type AnalyticsEvent, EVENTS, type EventData, eventAttributes } from "../../lib/analytics";
 import {
   getAllPosts,
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   // The page is also served at links.davideimola.dev (host rewrite);
   // this keeps one canonical URL across both hosts.
-  alternates: { canonical: "https://davideimola.dev/links" },
+  alternates: pageAlternates("/links"),
   openGraph: {
     title: "Links · Davide Imola",
     description: DESCRIPTION,

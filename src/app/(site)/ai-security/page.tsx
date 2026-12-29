@@ -6,6 +6,7 @@ import { JsonLd } from "../../../components/ui/JsonLd";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape } from "../../../components/ui/Tape";
 import { type AiSecurityHub, getAiSecurityHub, type HubTalk } from "../../../lib/ai-security";
+import { pageAlternates } from "../../../lib/alternates";
 import type { BlogPost } from "../../../lib/content";
 import { formatDayMonthYear, formatMonthYear } from "../../../lib/dates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
@@ -17,7 +18,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: "AI security",
   description: DESCRIPTION,
-  alternates: { canonical: "https://davideimola.dev/ai-security" },
+  alternates: pageAlternates("/ai-security"),
   openGraph: {
     title: "AI security · Davide Imola",
     description: DESCRIPTION,

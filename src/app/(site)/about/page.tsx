@@ -7,6 +7,7 @@ import { ObjectShelf, type ShelfItem } from "../../../components/ui/ObjectShelf"
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
 import { drawShelf } from "../../../drawings/shelf-layout";
+import { pageAlternates } from "../../../lib/alternates";
 import { getAllPosts, getAllProjects } from "../../../lib/content";
 import {
   getAboutNarrative,
@@ -26,6 +27,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: "About",
   description: DESCRIPTION,
+  alternates: pageAlternates("/about"),
   openGraph: {
     title: "About · Davide Imola",
     images: [

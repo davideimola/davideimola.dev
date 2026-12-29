@@ -29,10 +29,9 @@ import { SITE_URL } from "./url";
 export const UNSUBSCRIBE_URL = "{{ unsubscribe_url }}";
 
 // The lockup as a hosted image, copied from @davideimola/brand by `pnpm brand:sync`. The
-// wordmark is drawn, so it is never retyped as text. On the www host, where the site is
-// served: the apex answers with a redirect, and some mail clients do not follow one for an
-// image.
-const LOCKUP_URL = "https://www.davideimola.dev/brand/lockup-1200.png";
+// wordmark is drawn, so it is never retyped as text. On the apex, where the site is served:
+// www answers with a redirect, and some mail clients do not follow one for an image.
+const LOCKUP_URL = "https://davideimola.dev/brand/lockup-1200.png";
 
 const footerMono = {
   fontFamily: f.mono,

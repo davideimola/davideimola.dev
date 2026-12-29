@@ -4,6 +4,7 @@ import { CopyIconButton } from "../../../components/ui/CopyIconButton";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape } from "../../../components/ui/Tape";
 import { drawLetter } from "../../../drawings/letter";
+import { pageAlternates } from "../../../lib/alternates";
 import { getIdentity } from "../../../lib/cv";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 import { CAL_COM_URL, SOCIAL_PROFILES } from "../../../lib/social";
@@ -14,6 +15,7 @@ const DESCRIPTION = "Get in touch for talks, workshops, collaborations, or just 
 export const metadata: Metadata = {
   title: "Contact",
   description: DESCRIPTION,
+  alternates: pageAlternates("/contact"),
   openGraph: {
     title: "Contact · Davide Imola",
     description: DESCRIPTION,

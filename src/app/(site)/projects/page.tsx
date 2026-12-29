@@ -8,6 +8,7 @@ import { DrawnThing } from "../../../components/ui/DrawnThing";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape, type TapeTilt } from "../../../components/ui/Tape";
 import { drawProject, PROJECT_BOX } from "../../../drawings/project-things";
+import { pageAlternates } from "../../../lib/alternates";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import type { Project } from "../../../lib/content";
 import { getAllProjects, getOssContributions, getPostBySlug } from "../../../lib/content";
@@ -19,6 +20,7 @@ const DESCRIPTION = "What I build, in the open and for myself.";
 export const metadata: Metadata = {
   title: "Built",
   description: DESCRIPTION,
+  alternates: pageAlternates("/projects"),
   openGraph: {
     title: "Built · Davide Imola",
     description: DESCRIPTION,
