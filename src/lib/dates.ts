@@ -48,3 +48,8 @@ export function formatDayMonth(dateStr: string): string {
   const date = new Date(dateStr);
   return `${date.getDate()} ${shortMonth(date)}`;
 }
+
+// The month alone, from "2027-02" or a full date: "Feb"
+export function formatMonth(dateStr: string): string {
+  return shortMonth(new Date(dateStr));
+}

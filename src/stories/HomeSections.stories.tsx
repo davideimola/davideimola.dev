@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { BuildAndStageSection } from "../components/sections/BuildAndStageSection";
+import { BuildingSection } from "../components/sections/BuildingSection";
 import { HeroSection } from "../components/sections/HeroSection";
 import { NewsletterSection } from "../components/sections/NewsletterSection";
+import { TalksEventsSection } from "../components/sections/TalksEventsSection";
 import { WritingSection } from "../components/sections/WritingSection";
-import type { Project, Talk } from "../lib/content";
+import { coverSvg } from "../drawings/cover-svg";
+import { COVERS } from "../drawings/covers";
+import type { Project } from "../lib/content";
+import type { Day } from "../lib/home-cards";
 
 const meta: Meta = {
   title: "Sections/Home",
@@ -23,22 +27,6 @@ const project = (slug: string, title: string, extra: Partial<Project> = {}): Pro
   tags: [],
   description: "",
   ...extra,
-});
-
-const talk = (
-  slug: string,
-  date: string,
-  event: string,
-  title: string,
-  location: string
-): Talk => ({
-  slug,
-  event,
-  type: "Conference",
-  date,
-  location,
-  tags: [],
-  session: { title, format: "Talk" },
 });
 
 export const Hero: Story = {
@@ -67,44 +55,82 @@ export const Writing: Story = {
   ),
 };
 
-const projects = [
-  project("argus", "Argus", { flagship: true, tagline: "AI security review agent · Go" }),
+const argus = project("argus", "Argus", {
+  flagship: true,
+  github: "https://github.com/argusappsec/argus",
+  post: "introducing-argus",
+  quickstart: "docker run -it ghcr.io/argusappsec/argus",
+});
+
+const others = [
   project("agent-skills", "Agent Skills", { url: "/skills", tagline: "Security checks" }),
-  project("tsundoku", "tsundoku", { tags: ["Next.js", "MCP"] }),
+  project("tsundoku", "tsundoku", { github: "#", tagline: "My reading library, over MCP" }),
+  project("bindex", "bindex", { tagline: "My Pokémon card collection" }),
 ];
 
-const stage = (upcoming: boolean[]) =>
-  [
-    talk(
-      "golab",
-      "2026-11-01",
-      "GoLab 2026",
-      "Securing Go for Production: Best Practices, Supply Chain, Testing",
-      "Bologna, Italy"
-    ),
-    talk(
-      "reactjsday",
-      "2026-11-19",
-      "reactjsday 2026",
-      "AI Won't Design Your System. You Have To.",
-      "Verona, Italy"
-    ),
-    talk(
-      "ctc",
-      "2026-09-26",
-      "ComeToCode 2026",
-      "Il security engineer che già AI",
-      "Pignola, Italy"
-    ),
-  ].map((t, i) => ({ talk: t, upcoming: upcoming[i] }));
-
-export const BuildAndStage: Story = {
-  render: () => <BuildAndStageSection projects={projects} stage={stage([true, true, false])} />,
+export const Building: Story = {
+  render: () => (
+    <BuildingSection
+      argus={argus}
+      drawing={{
+        light: coverSvg(COVERS["blog/introducing-argus"]),
+        dark: null,
+        alt: "A peacock's fan of five eyes, the one in the middle red",
+      }}
+      others={others}
+    />
+  ),
 };
 
-// Nothing scheduled: the same rows, all from the archive.
-export const BetweenTalks: Story = {
-  render: () => <BuildAndStageSection projects={projects} stage={stage([false, false, false])} />,
+const day = (slug: string, date: string, title: string, meta: string): Day => ({
+  slug,
+  date,
+  title,
+  meta,
+});
+const talksGiven = [
+  day("rjs", "2026-11-19", "AI Won't Design Your System. You Have To.", "reactjsday · Verona"),
+  day("golab", "2026-11-01", "Securing Go for Production", "GoLab · Bologna"),
+  day("ctc", "2026-09-26", "Il security engineer che già AI", "ComeToCode · Pignola"),
+];
+const eventsRun = [
+  day("hack", "2026-06-27", "AI for Security Hackathon", "Hackathon · Turin"),
+  day("osd", "2026-04-25", "Open Source Day", "Conference · Florence"),
+  day("mollie", "2026-01-28", "SH meets Mollie", "Meetup · Milan"),
+];
+
+const talksEvents = {
+  onStage: 12,
+  stage: {
+    lead: day("aip", "2027-02-05", "AI Playground", "Master of Ceremonies · Vicenza"),
+    isNext: true,
+    before: talksGiven,
+  },
+  spokenAt: ["WeAreDevelopers World Congress", "KCD Italy"],
+  organised: {
+    // Only the month is public.
+    lead: day("organising", "2027-02", "Verona Devs, first meetup", "Verona"),
+    isNext: true,
+    before: eventsRun,
+  },
+  events: 15,
+  since: 2023,
+  now: { name: "Verona Devs", join: { label: "Join on Telegram", href: "#" } },
+};
+
+export const TalksEvents: Story = {
+  render: () => <TalksEventsSection {...talksEvents} />,
+};
+
+// Nothing scheduled on either side: the latest day takes the poster.
+export const BetweenDates: Story = {
+  render: () => (
+    <TalksEventsSection
+      {...talksEvents}
+      stage={{ lead: talksGiven[0], isNext: false, before: talksGiven.slice(1) }}
+      organised={{ lead: eventsRun[0], isNext: false, before: eventsRun.slice(1) }}
+    />
+  ),
 };
 
 export const Newsletter: Story = {

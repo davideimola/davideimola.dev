@@ -3,10 +3,12 @@
 // WRITING on the home. The list drives the pile: point at (or focus) a title
 // and its cover comes to the top. The list alone still does the whole job.
 import { useState } from "react";
+import type { ResolvedSeries } from "../../lib/series";
 import { ButtonLink } from "../ui/Button";
 import { PaperStack } from "../ui/PaperStack";
 import { Tape } from "../ui/Tape";
 import { HOME_H2, HOME_ROW, HOME_ROW_META, HOME_ROW_TITLE, HOME_SECTION } from "./home-styles";
+import { SeriesLine } from "./SeriesInProgress";
 
 export interface WritingRow {
   slug: string;
@@ -15,7 +17,16 @@ export interface WritingRow {
   meta: string;
 }
 
-export function WritingSection({ posts, total }: { posts: WritingRow[]; total: number }) {
+export function WritingSection({
+  posts,
+  total,
+  series = [],
+}: {
+  posts: WritingRow[];
+  total: number;
+  /** The series with parts still to come, each on a line under the posts. */
+  series?: ResolvedSeries[];
+}) {
   const [active, setActive] = useState(0);
   return (
     <section className={HOME_SECTION}>
@@ -68,6 +79,9 @@ export function WritingSection({ posts, total }: { posts: WritingRow[]; total: n
             />
           </a>
         </div>
+        {series.map((s) => (
+          <SeriesLine key={s.slug} series={s} />
+        ))}
       </div>
     </section>
   );

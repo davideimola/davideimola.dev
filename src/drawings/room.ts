@@ -1,6 +1,6 @@
 // The room as a speaker sees it: the lectern in front, an empty chair for every
 // talk given. Drawn on the server for the header of /sharing.
-import { createSvgPen, type Drawing, drawSvg, type P3 } from "@davideimola/brand/objects";
+import { createSvgPen, type Drawing, drawSvg, type P3, type Pen } from "@davideimola/brand/objects";
 import * as THREE from "three";
 import { box, put, ROUND, rod, stage, tube } from "./shapes";
 
@@ -23,8 +23,8 @@ export function seats(n: number): [number, number][] {
   return places;
 }
 
-export function drawRoom(chairs: number): Drawing {
-  const pen = createSvgPen();
+/** `middle` is how deep into the scene the middle of the room is. */
+export function buildRoom(pen: Pen, chairs: number) {
   const { scene, turn } = stage(0.62, 0);
   const places = seats(chairs);
   // The room keeps its size on the page: more chairs, smaller chairs.
@@ -73,5 +73,10 @@ export function drawRoom(chairs: number): Drawing {
   const mic = put(lectern, [35, 137, 9], [0.9, 0, 0.5]);
   pen.solid(mic, new THREE.CapsuleGeometry(7, 13, 10, 28), { tone: "ink", round: true });
 
+  return { scene, turn, middle: (-150 - (depth - ROW) * scale) / 2 };
+}
+
+export function drawRoom(chairs: number): Drawing {
+  const { scene } = buildRoom(createSvgPen(), chairs);
   return drawSvg(scene, { x: ROOM.width / 2, y: ROOM.height - 10 });
 }
