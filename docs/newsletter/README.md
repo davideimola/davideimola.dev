@@ -26,7 +26,7 @@ Rules it keeps:
 
 - Always light, on the brand's paper, from `src/emails/theme.ts` (`@davideimola/brand`'s light
   palette). A dark body does not survive mail clients.
-- The header is the hosted lockup, `https://www.davideimola.dev/brand/lockup-1200.png` (the www host, where the site is served: the apex redirects, and some mail clients do not follow a redirect for an image). It is the
+- The header is the hosted lockup, `https://davideimola.dev/brand/lockup-1200.png` (the apex, where the site is served: www redirects, and some mail clients do not follow a redirect for an image). It is the
   same file for every reader, so it says nothing about who opened what. It is the only image
   the layout adds; the test in `newsletter-email.test.ts` keeps it that way.
 - The unsubscribe link is the literal `{{ unsubscribe_url }}`. newsletter-svc refuses an issue

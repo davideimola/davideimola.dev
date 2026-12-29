@@ -9,6 +9,7 @@ import { Marker } from "../../../components/ui/Marker";
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
 import { drawRoom, ROOM } from "../../../drawings/room";
+import { pageAlternates } from "../../../lib/alternates";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import { getAllHosts, getAllTalks, type Talk } from "../../../lib/content";
 import { formatDayMonth, formatMonthYear } from "../../../lib/dates";
@@ -39,6 +40,7 @@ const DESCRIPTION = "Talks, workshops, and events on AI, security, Go, and open 
 export const metadata: Metadata = {
   title: "Talks & events",
   description: DESCRIPTION,
+  alternates: pageAlternates("/sharing"),
   openGraph: {
     title: "Talks & events · Davide Imola",
     description: DESCRIPTION,

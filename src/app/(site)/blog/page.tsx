@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { BlogList, type StartHerePick } from "../../../components/sections/BlogList";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape } from "../../../components/ui/Tape";
+import { pageAlternates } from "../../../lib/alternates";
 import { START_HERE, topicCounts } from "../../../lib/blog-index";
 import { getAllPosts } from "../../../lib/content";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
@@ -13,6 +13,7 @@ const DESCRIPTION = "Long-form notes on AI agents, security, Go and the craft ar
 export const metadata: Metadata = {
   title: "Writing",
   description: DESCRIPTION,
+  alternates: pageAlternates("/blog"),
   openGraph: {
     title: "Writing · Davide Imola",
     description: DESCRIPTION,
@@ -62,20 +63,12 @@ export default function BlogPage() {
           </a>
         </p>
       </header>
-      <Suspense
-        fallback={
-          <p className="font-mono text-meta text-fg-subtle mt-10" aria-hidden="true">
-            Loading...
-          </p>
-        }
-      >
-        <BlogList
-          posts={posts}
-          topics={topicCounts(posts)}
-          startHere={startHere}
-          series={getAllSeries()}
-        />
-      </Suspense>
+      <BlogList
+        posts={posts}
+        topics={topicCounts(posts)}
+        startHere={startHere}
+        series={getAllSeries()}
+      />
     </div>
   );
 }

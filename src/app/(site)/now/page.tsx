@@ -7,6 +7,7 @@ import { Marker } from "../../../components/ui/Marker";
 import { Photo } from "../../../components/ui/Photo";
 import { Tape } from "../../../components/ui/Tape";
 import { drawProject, drawThing, PROJECT_BOX } from "../../../drawings/project-things";
+import { pageAlternates } from "../../../lib/alternates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 
 const DESCRIPTION = "What I'm working on, learning, and thinking about right now.";
@@ -14,6 +15,7 @@ const DESCRIPTION = "What I'm working on, learning, and thinking about right now
 export const metadata: Metadata = {
   title: "Now",
   description: DESCRIPTION,
+  alternates: pageAlternates("/now"),
   openGraph: {
     title: "Now · Davide Imola",
     description: DESCRIPTION,

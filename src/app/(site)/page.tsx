@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BuildingSection,
   HeroSection,
@@ -6,6 +7,7 @@ import {
   WritingSection,
 } from "../../components/sections";
 import { JsonLd } from "../../components/ui/JsonLd";
+import { pageAlternates } from "../../lib/alternates";
 import { seriesInProgress } from "../../lib/blog-index";
 import {
   getAllHosts,
@@ -29,6 +31,9 @@ import { legendHosts, sharingStats } from "../../lib/sharing";
 import { TOPICS, topicOf } from "../../lib/topics";
 
 const LATEST_POSTS = 4;
+
+// Title, description and card are the root layout's.
+export const metadata: Metadata = { alternates: pageAlternates("/") };
 
 // Hourly: when a day passes the next one takes its poster on its own, without a
 // deploy.

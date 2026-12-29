@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ButtonLink } from "../../../components/ui/Button";
 import { JsonLd } from "../../../components/ui/JsonLd";
 import { Tape, type TapeTilt } from "../../../components/ui/Tape";
+import { pageAlternates } from "../../../lib/alternates";
 import { EVENTS, eventAttributes } from "../../../lib/analytics";
 import {
   ENGAGEMENT_TYPES,
@@ -33,6 +34,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: "CV",
   description: DESCRIPTION,
+  alternates: pageAlternates("/cv"),
   robots: { index: true, follow: true },
   openGraph: {
     title: "CV · Davide Imola",

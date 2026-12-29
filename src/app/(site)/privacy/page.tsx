@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Marker } from "../../../components/ui/Marker";
 import { type RuledRow, RuledRows } from "../../../components/ui/RuledRows";
 import { Tape } from "../../../components/ui/Tape";
+import { pageAlternates } from "../../../lib/alternates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 
 const DESCRIPTION = "What this site knows about you, where it goes and how to have it deleted.";
@@ -9,6 +10,7 @@ const DESCRIPTION = "What this site knows about you, where it goes and how to ha
 export const metadata: Metadata = {
   title: "Privacy",
   description: DESCRIPTION,
+  alternates: pageAlternates("/privacy"),
   openGraph: {
     title: "Privacy · Davide Imola",
     description: DESCRIPTION,

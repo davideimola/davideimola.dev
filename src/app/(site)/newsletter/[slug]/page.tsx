@@ -12,6 +12,7 @@ import { CodeBlock } from "../../../../components/ui/CodeBlock";
 import { JsonLd } from "../../../../components/ui/JsonLd";
 import { SubscribeCTA } from "../../../../components/ui/SubscribeCTA";
 import { Tape } from "../../../../components/ui/Tape";
+import { pageAlternates } from "../../../../lib/alternates";
 import { formatDate } from "../../../../lib/dates";
 import { getAllIssues, getIssueBySlug, issueTitle } from "../../../../lib/newsletter";
 import { OG_SIZE, ogImageUrl } from "../../../../lib/og-url";
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: issue.subject,
     description: issue.previewText,
-    alternates: { canonical: `https://davideimola.dev/newsletter/${slug}` },
+    alternates: pageAlternates(`/newsletter/${slug}`),
     openGraph: {
       title: issue.subject,
       description: issue.previewText,

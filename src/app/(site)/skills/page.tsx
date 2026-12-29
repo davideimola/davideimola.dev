@@ -4,6 +4,7 @@ import { DrawnThing } from "../../../components/ui/DrawnThing";
 import { Marker } from "../../../components/ui/Marker";
 import { Tape, type TapeTilt } from "../../../components/ui/Tape";
 import { drawFolder, FOLDER } from "../../../drawings/folder";
+import { pageAlternates } from "../../../lib/alternates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 import type { SkillCollection } from "../../../lib/skills";
 import { collectionAnchor, getSkillCollections, skillSummary, skillUrl } from "../../../lib/skills";
@@ -13,6 +14,7 @@ const DESCRIPTION = "The Agent Skills I write: some to install in your repo, som
 export const metadata: Metadata = {
   title: "Skills",
   description: DESCRIPTION,
+  alternates: pageAlternates("/skills"),
   openGraph: {
     title: "Skills · Davide Imola",
     description: DESCRIPTION,

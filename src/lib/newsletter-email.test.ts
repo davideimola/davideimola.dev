@@ -22,7 +22,7 @@ describe("renderIssueEmail", () => {
     const html = await renderIssueEmail(issue);
     expect(html).toMatch(/<html/i);
     expect(html).toMatch(/<body/i);
-    expect(html).toContain("https://www.davideimola.dev/brand/lockup-1200.png");
+    expect(html).toContain("https://davideimola.dev/brand/lockup-1200.png");
     expect(html).toContain("What I shipped in July.");
     expect(html).toContain("https://davideimola.dev/privacy");
   });

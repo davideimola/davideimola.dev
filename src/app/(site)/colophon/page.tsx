@@ -4,6 +4,7 @@ import { Marker } from "../../../components/ui/Marker";
 import { type RuledRow, RuledRows } from "../../../components/ui/RuledRows";
 import { Tape } from "../../../components/ui/Tape";
 import { drawSteps, STEP } from "../../../drawings/steps";
+import { pageAlternates } from "../../../lib/alternates";
 import { OG_SIZE, ogImageUrl } from "../../../lib/og-url";
 
 const DESCRIPTION = "The type, the drawings and the code behind these pages.";
@@ -11,6 +12,7 @@ const DESCRIPTION = "The type, the drawings and the code behind these pages.";
 export const metadata: Metadata = {
   title: "Colophon",
   description: DESCRIPTION,
+  alternates: pageAlternates("/colophon"),
   openGraph: {
     title: "Colophon · Davide Imola",
     description: DESCRIPTION,
