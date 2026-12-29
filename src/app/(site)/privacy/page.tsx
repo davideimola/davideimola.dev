@@ -64,13 +64,18 @@ const ROWS: RuledRow[] = [
     body: (
       <>
         <p>
-          Your address is stored on a server I run myself, in Germany, with when you subscribed and
-          when you confirmed. You receive issues only after clicking the link in the confirmation
-          email, and an address that never confirms is deleted after 30 days. The legal basis is
-          your consent.
+          <a href="https://agentonguard.substack.com">Agent on Guard</a> lives on Substack. You
+          subscribe there, not here: Substack stores your address, sends the emails and measures
+          them, opens included, under <a href="https://substack.com/privacy">its privacy policy</a>.
+          I see the list of subscribers and those numbers. This site receives nothing.
         </p>
         <p>
-          The issues are sent from that same server, with no tracking pixel and no tracked links: I
+          If you subscribed to the earlier newsletter on this site, your address is still on a
+          server I run myself, in Germany, with when you subscribed and when you confirmed. It has
+          not been moved to Substack. The legal basis is your consent.
+        </p>
+        <p>
+          Its issues were sent from that same server, with no tracking pixel and no tracked links: I
           do not know whether you open one or what you click. I do see whether it was delivered, and
           that record is deleted after 30 days. Like any web server, mine logs the IP address of
           whoever opens a confirmation or unsubscribe link.
@@ -92,10 +97,10 @@ const ROWS: RuledRow[] = [
     label: "Bot check",
     body: (
       <>
-        Both forms are protected by{" "}
+        The contact form is protected by{" "}
         <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a>. It
-        loads with the page wherever there is a form, the home page and the posts included, and
-        reads your IP address and some technical details of your browser to tell people from bots.
+        loads with the contact page and reads your IP address and some technical details of your
+        browser to tell people from bots.
       </>
     ),
   },
@@ -137,9 +142,9 @@ const ROWS: RuledRow[] = [
         <p>
           <a href="https://umami.is/privacy">Umami</a> counts page views, where they came from and
           the kind of browser and device, without cookies and without following you to other sites.
-          It also counts a few actions, such as a newsletter sign-up, a sent message, a CV download
-          or a click on a talk's rating link, never with an address, a name or a message attached.
-          Its script is served from this domain.
+          It also counts a few actions, such as a click through to the newsletter, a sent message, a
+          CV download or a click on a talk's rating link, never with an address, a name or a message
+          attached. Its script is served from this domain.
         </p>
         <p>
           <a href="https://vercel.com/docs/speed-insights/privacy-policy">Vercel Speed Insights</a>{" "}
@@ -169,7 +174,7 @@ const ROWS: RuledRow[] = [
   },
   {
     label: "Outside the EU",
-    body: "Resend, Cloudflare, GitHub, Google, Apple, Vercel, Umami and Backblaze are not EU companies, so some of this data may be handled outside the European Union, under the terms each of them publishes.",
+    body: "Resend, Cloudflare, GitHub, Google, Apple, Vercel, Umami, Backblaze and Substack are not EU companies, so some of this data may be handled outside the European Union, under the terms each of them publishes.",
   },
   {
     label: "Your rights",

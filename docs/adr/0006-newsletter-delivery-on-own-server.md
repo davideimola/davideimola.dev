@@ -1,6 +1,6 @@
 # ADR-0006: Send the newsletter from Davide's own server, without tracking
 
-- **Status:** Accepted
+- **Status:** Accepted; the newsletter itself moved to Substack in [ADR-0011](0011-newsletter-moves-to-substack.md)
 - **Date:** 2026-10-28
 - **Supersedes:** ADR-0002 on the delivery layer: the choice of Kit, and decisions 4, 8 and 10
 - **Issue:** [#132](https://github.com/davideimola/davideimola.dev/issues/132)

@@ -11,8 +11,8 @@ import { Mark, Wordmark } from "../../components/ui/BrandMark";
 import { JsonLd } from "../../components/ui/JsonLd";
 import { Photo } from "../../components/ui/Photo";
 import { PostCover } from "../../components/ui/PostCover";
-import { SubscribeForm } from "../../components/ui/SubscribeForm";
 import { Tape, type TapeTilt } from "../../components/ui/Tape";
+import { AGENT_ON_GUARD } from "../../lib/agent-on-guard";
 import { type AnalyticsEvent, EVENTS, type EventData, eventAttributes } from "../../lib/analytics";
 import {
   getAllPosts,
@@ -406,12 +406,12 @@ export default function LinksPage() {
       </Group>
 
       <Group tape="Keep in touch" tilt={0}>
-        <div className="py-3.5 border-b border-border flex flex-col gap-2">
-          <span className="font-sans font-semibold text-[17px] text-fg">
-            An email when I have something to say
-          </span>
-          <SubscribeForm mode="inline" label={null} />
-        </div>
+        <Row
+          href={AGENT_ON_GUARD.subscribeUrl}
+          title={`${AGENT_ON_GUARD.name}, my newsletter`}
+          hint={AGENT_ON_GUARD.pitch}
+          event={{ name: EVENTS.newsletterVisit }}
+        />
         <Row
           href={CAL_COM_URL}
           title="Book a call"

@@ -35,11 +35,8 @@ export default function NewsletterConfirmedPage() {
           what I found, tried, built and killed. Every issue has an unsubscribe link.
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <ButtonLink variant="primary" href="/newsletter">
-            Read past issues
-          </ButtonLink>
-          <ButtonLink variant="link" href="/blog">
-            Or the writing
+          <ButtonLink variant="primary" href="/blog">
+            Read the writing
           </ButtonLink>
         </div>
       </div>

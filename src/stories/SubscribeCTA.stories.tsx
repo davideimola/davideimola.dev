@@ -20,16 +20,3 @@ export const Default: Story = {
     </div>
   ),
 };
-
-export const TalksFramed: Story = {
-  args: {
-    heading: "Catch my next talk",
-    description:
-      "Get my upcoming talks and workshops in your inbox, plus what I publish. No spam, unsubscribe anytime.",
-  },
-  render: (args) => (
-    <div className="w-[520px] max-w-full">
-      <SubscribeCTA {...args} />
-    </div>
-  ),
-};

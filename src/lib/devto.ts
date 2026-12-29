@@ -1,3 +1,4 @@
+import { AGENT_ON_GUARD } from "./agent-on-guard";
 import type { BlogPost } from "./content";
 import { rasterCover } from "./covers";
 import { postBodyMarkdown, SITE_URL } from "./llms";
@@ -74,7 +75,7 @@ export function toDevtoMarkdown(post: BlogPost, baseUrl = SITE_URL): string {
     .replace(ALERT, (_alert, kind: string) => `> **${kind[0]}${kind.slice(1).toLowerCase()}**`);
   const footer =
     `*This post was first published on [davideimola.dev](${baseUrl}/blog/${post.slug}). ` +
-    `If you want the next one in your inbox, [subscribe to the newsletter](${baseUrl}/newsletter).*`;
+    `I also write [${AGENT_ON_GUARD.name}](${AGENT_ON_GUARD.subscribeUrl}), a newsletter on how AI is changing security, and how to secure AI.*`;
   return `${body}\n\n---\n\n${footer}\n`;
 }
 

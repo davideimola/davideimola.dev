@@ -62,12 +62,12 @@ Scale (as Tailwind text utilities in `globals.css`): `text-display` 80/0.98, `te
 - **NavBar** — sticky, S mark plus bold wordmark, four sans links (Writing, Built, Talks & events, About), current page in ink with a 2px underline, search, theme toggle, mobile menu behind a 44px ink-framed button.
 - **Footer** — ink hairline, S mark with name and place, the personal pages (Now, Uses, Skills, CV, Contact) and the profiles in mono, a quieter row of site links. No newsletter form.
 - **PostCover** — a post's cover at 16:9 in a hairline frame, unfiltered; SVG covers skip the optimiser.
-- **SubscribeForm** — `full` (the /newsletter hero), `inline` (joined field and button), `compact` (stacked). Its success state is a `Card` with an "Almost there" tape.
-- **SubscribeCTA** — the newsletter block at the end of an issue: the home block's white card and edge tape, stacked to fit a reading column.
+- **AgentOnGuardButton** — the one way to the newsletter: an ink button to its subscribe page on Substack (ADR-0011). There is no subscribe form.
+- **SubscribeCTA** — the Agent on Guard block at the end of an archived issue: the home block's white card and edge tape, stacked to fit a reading column.
 - **SignOff** — the same card under a post, opened by the mark and the one-line bio, so who writes is the reason to subscribe (ADR-0008).
 - **PostComments** — the conversation under a post, one Comments section with no frames (ADR-0008): a facepile of the newest dev.to commenters, black and white, with the comment count linking to the copy; one of their comments set as the site's quote (large sans, ink square), always whole sentences; then "Leave yours here · needs a GitHub account" and the Giscus thread.
 - **CommandPalette** — the ⌘K search: a paper block framed in ink with a "Search" tape, results grouped as the NavBar names them, the selected row on `surface` with an ink edge. Search only, no commands (ADR-0005). Matching is `searchScore` (`src/lib/search-score.ts`): every query word must start a word of the result, a title hit outweighs a description hit, and the group holding the best match comes first.
-- **Success states** (contact sent, subscribe pending) are a `Card` with a tape naming the state, never a mono "stdout" bar.
+- **Success states** (contact sent) are a `Card` with a tape naming the state, never a mono "stdout" bar.
 
 ## Article
 

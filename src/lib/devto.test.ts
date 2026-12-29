@@ -80,7 +80,7 @@ describe("toDevtoMarkdown", () => {
     const out = md("Body.");
     expect(out).toMatch(/^Body\.\n\n---\n\n/);
     expect(out).toContain("[davideimola.dev](https://davideimola.dev/blog/my-post)");
-    expect(out).toContain("https://davideimola.dev/newsletter");
+    expect(out).toContain("[Agent on Guard](https://agentonguard.substack.com/subscribe)");
   });
 });
 

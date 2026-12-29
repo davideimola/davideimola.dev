@@ -1,4 +1,4 @@
-// Minimal email shape check shared by the contact and subscribe server actions.
+// Minimal email shape check used by the contact server action.
 // Deliberately loose: a full RFC check is not worth it; the provider validates for real.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
