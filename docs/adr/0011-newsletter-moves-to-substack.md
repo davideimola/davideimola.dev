@@ -14,7 +14,7 @@ What Davide wants to write is something else: one topic at a time on AI and secu
 
 1. **Agent on Guard** is a separate newsletter, on `agentonguard.substack.com`. Its writing, archive, list and emails all live there. It is not a digest of the site, and the site does not copy its editions.
 2. The site only points at it, through `src/lib/agent-on-guard.ts`: the card on the home page, on `/ai-security` and under every post, a row on `/links`, the footer, the search and the footer of the dev.to copies.
-3. The subscribe form, its server action and the `/newsletter` index are gone. `/newsletter` redirects to Substack. The two issues sent from here keep their pages, because the emails link to them.
+3. The subscribe form, its server action and the `/newsletter` index are gone. `/newsletter` redirects to Substack. The two issues sent from here kept their pages at first, because the emails link to them; they were removed the same day, with `/newsletter/confirmed`, and every path under `/newsletter` redirects to Substack. The issues stay in the repo as files.
 4. **Existing subscribers are not moved.** They consented to another newsletter, sent without tracking. They are invited, and choose.
 5. newsletter-svc, the email templates and `pnpm newsletter:draft` stay until those subscribers have been told, which may take one last issue. Removing them, the list and its backups is a separate change.
 

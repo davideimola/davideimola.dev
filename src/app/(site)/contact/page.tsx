@@ -52,7 +52,7 @@ export default function ContactPage() {
             A talk, a workshop, something you are building, or a post of mine you disagree with. I
             read everything myself.
           </p>
-          <ContactForm envelope={drawLetter("ink")} />
+          <ContactForm envelope={drawLetter()} />
         </div>
 
         <aside className="flex flex-col gap-9 lg:pt-[52px]">

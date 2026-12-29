@@ -6,8 +6,6 @@ tracking pixel and no tracked links (ADR-0006). Nothing lives in a provider's da
 more: the email template is in this repo and the confirmation email is in newsletter-svc.
 
 ```
-SubscribeForm -> subscribe action -> newsletter-svc POST /api/subscribers -> confirmation email
-                                                       /confirm -> /newsletter/confirmed
 pnpm newsletter:draft -> PUT /api/issues/{slug} + POST /api/issues/{slug}/test -> Davide's inbox
 news.davideimola.dev/admin/issues/{slug} -> "Send to everyone" (by hand) -> the list
 ```
@@ -19,7 +17,7 @@ react-email:
 
 - `src/emails/layout.tsx`: the document, the lockup header, and the footer (motto, profiles,
   why you get this, Unsubscribe and Privacy).
-- `src/emails/newsletter-issue.tsx`: the issue's own chrome (read on web, meta, subject).
+- `src/emails/newsletter-issue.tsx`: the issue's own chrome (meta, subject).
 - the issue's MDX, compiled with `src/emails/mdx-components.tsx`.
 
 Rules it keeps:
@@ -50,4 +48,5 @@ Preview it with `pnpm email:dev`.
 ## The confirmation email
 
 Its copy and look are in newsletter-svc (`internal/newsletter/confirmation.go`): change them
-there. After confirming, the reader lands on `/newsletter/confirmed`.
+there. The site no longer takes subscriptions and has no landing page for it (ADR-0011):
+`/newsletter/confirmed` redirects to Substack.

@@ -151,11 +151,3 @@ describe("getLatestIssue", () => {
     expect(getLatestIssue()).toBeNull();
   });
 });
-
-describe("issueTitle", () => {
-  it("strips the issue prefix", async () => {
-    const { issueTitle } = await import("./newsletter");
-    expect(issueTitle("Issue #1: I shipped one tool")).toBe("I shipped one tool");
-    expect(issueTitle("No prefix")).toBe("No prefix");
-  });
-});

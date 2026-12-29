@@ -86,11 +86,7 @@ function SampleBody() {
 export default function NewsletterIssuePreview() {
   return (
     <NewsletterEmail previewText={SAMPLE.previewText}>
-      <NewsletterIssueBody
-        issue={SAMPLE}
-        webUrl="https://davideimola.dev/newsletter/2026-07"
-        body={<SampleBody />}
-      />
+      <NewsletterIssueBody issue={SAMPLE} body={<SampleBody />} />
     </NewsletterEmail>
   );
 }
